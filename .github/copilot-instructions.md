@@ -26,6 +26,7 @@ Rode a partir da raiz do repositório. No PowerShell, use **aspas simples** em a
 ```
 
 - `kw` aceita qualquer keyword da Mainframe3270 ou do BuiltIn, com os mesmos argumentos da suíte. Responde `PASS`/`FAIL` + tela.
+- Os argumentos passam pelo Robot, como numa suíte: barra invertida precisa ser **dobrada** (regex `\\d`, não `\d`).
 - Leitura da régua: a linha `10 |         USUARIO:` mostra o texto `USUARIO:` começando na coluna 10.
 - Simulador local para treino: `.venv\Scripts\python -m simulador` (127.0.0.1:3270; credenciais fictícias `TESTE01`/`SENHA01`).
 

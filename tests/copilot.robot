@@ -20,6 +20,7 @@ Instrucoes Proibem Inventar Coordenadas                    ${INSTR}     Coordena
 Instrucoes Proibem Commit E Altera Dados Sem Aprovacao     ${INSTR}     não** faça commit
 Instrucoes Proibem Loglevel Trace                          ${INSTR}     --loglevel TRACE
 Instrucoes Ensinam Aspas Simples No PowerShell             ${INSTR}     **aspas simples**
+Instrucoes Ensinam Barra Invertida Dobrada                 ${INSTR}     barra invertida precisa ser **dobrada**
 Convencoes Valem Para Robot E Resource                     ${ROBOT}     applyTo: '**/*.robot,**/*.resource'
 Convencoes Exigem Uma Resource Por Tela                    ${ROBOT}     uma por tela
 Convencoes Exigem Tags De Natureza                         ${ROBOT}     `somente-leitura` **ou** `altera-dados`
