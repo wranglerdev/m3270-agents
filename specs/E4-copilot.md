@@ -1,6 +1,6 @@
 # E4: Copilot (fluxo supervisionado)
 
-**Status:** Pendente · **Depende de:** E2, E3 · **ADR:** [0008](../adrs/E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md)
+**Status:** Em andamento · **Depende de:** E2, E3 · **ADR:** [0008](../adrs/E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md)
 
 **Objetivo:** o analista roda `/novo-teste`, e o agente conduz o fluxo abaixo com um ponto de controle humano em cada passo.
 
@@ -25,7 +25,7 @@
 ---
 
 ### E4-H1: Telas EFETIVAR e LENTA no simulador
-**Status:** Pendente
+**Status:** Concluído
 `EFETIVAR` (campo valor, confirmação com `PF5`) e `LENTA` (responde após 2 s com teclado bloqueado), para treinar e validar as regras do agente.
 
 **Critérios de aceite:**
@@ -34,15 +34,15 @@
 - `tests/simulador.robot` › Wait Field Detected Sincroniza Com Tela Lenta
 
 ### E4-H2: Instruções do projeto e das suítes
-**Status:** Pendente
-`.github/copilot-instructions.md` (contexto + regras fixas) e `.github/instructions/robot.instructions.md` (`applyTo: '**/*.robot'`, convenções do E2).
+**Status:** Em andamento (arquivos prontos e cobertos por teste; falta o teste manual com o Copilot)
+`.github/copilot-instructions.md` (contexto + regras fixas) e `.github/instructions/robot.instructions.md` (`applyTo: '**/*.robot,**/*.resource'`, convenções do E2).
 
 **Critérios de aceite:**
-- [ ] Revisão: cada regra fixa e cada convenção do E2 aparece nos arquivos.
+- [x] Revisão: cada regra fixa e cada convenção do E2 aparece nos arquivos. Automatizado em `tests/copilot.robot` (um caso por regra, com prova de falha).
 - [ ] Teste manual: pedir ao Copilot para escrever um `.robot` e verificar que ele segue as convenções sem lembrete.
 
 ### E4-H3: Agente "Testador Mainframe" e prompt `/novo-teste`
-**Status:** Pendente
+**Status:** Em andamento (arquivos prontos e fluxo ensaiado; falta o aceite com o Copilot real, ver [E4-aceite](E4-aceite.md))
 `.github/agents/testador-mainframe.agent.md` (fluxo de 8 passos, ferramentas limitadas a leitura, edição e terminal) e `.github/prompts/novo-teste.prompt.md`.
 
 **Critérios de aceite** (roteiro de aceite manual, registrado em `specs/E4-aceite.md` com data e resultado):
