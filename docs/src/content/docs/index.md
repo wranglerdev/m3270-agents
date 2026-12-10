@@ -12,7 +12,7 @@ Analista ⇄ Copilot ──terminal──▶ m3270 (CLI) ──named pipe──�
 ## O que é
 
 - **`m3270`:** uma CLI para o agente explorar telas numa sessão 3270 que continua aberta entre os comandos. Ela usa as mesmas keywords que a suíte final vai usar.
-- **Instruções do Copilot:** regras de segurança, convenções e o agente *Testador Mainframe* com o prompt `/novo-teste`.
+- **Instruções do Copilot:** regras de segurança, convenções e o agente *Testador Mainframe* com a skill `/novo-teste`.
 - **Simulador:** um host TN3270 local para treinar e testar sem tocar em homologação.
 
 ## O que não é

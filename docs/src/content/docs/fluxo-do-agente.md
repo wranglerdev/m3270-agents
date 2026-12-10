@@ -18,4 +18,4 @@ description: Os 8 passos do Testador Mainframe e os pontos de controle do analis
 
 **Aprovação de comandos:** o VS Code pede confirmação a cada comando no terminal. Se quiser, libere automaticamente **só** `m3270 screen` e `m3270 steps` (somente leitura) em `chat.tools.terminal.autoApprove`. Nunca libere `m3270 kw` nem `robot`.
 
-Arquivos: [`.github/agents/testador-mainframe.agent.md`](https://github.com/wranglerdev/m3270-agents/blob/main/.github/agents/testador-mainframe.agent.md), [`.github/prompts/novo-teste.prompt.md`](https://github.com/wranglerdev/m3270-agents/blob/main/.github/prompts/novo-teste.prompt.md), [`.github/copilot-instructions.md`](https://github.com/wranglerdev/m3270-agents/blob/main/.github/copilot-instructions.md).
+Arquivos: [`.github/agents/testador-mainframe.agent.md`](https://github.com/wranglerdev/m3270-agents/blob/main/.github/agents/testador-mainframe.agent.md), [`.github/skills/novo-teste/SKILL.md`](https://github.com/wranglerdev/m3270-agents/blob/main/.github/skills/novo-teste/SKILL.md), [`.github/copilot-instructions.md`](https://github.com/wranglerdev/m3270-agents/blob/main/.github/copilot-instructions.md).

@@ -22,6 +22,7 @@ Cada decisão de arquitetura vira um ADR curto, guardado na pasta do épico que 
 | [0007](E3-sessao-cli/0007-named-pipe-entre-cli-e-sessao.md) | Named pipe entre CLI e sessão | E3 | Proposto |
 | [0008](E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md) | Supervisão via aprovação de comandos e customizações padrão do Copilot | E4 | Proposto |
 | [0009](E5-documentacao/0009-docs-astro-starlight-gerada-em-ci.md) | Documentação em Astro Starlight, gerada em CI | E5 | Aceito |
+| [0010](E4-copilot/0010-skill-no-lugar-de-prompt-file.md) | Skill `novo-teste` no lugar do prompt file | E4 | Aceito |
 
 ## Template
 

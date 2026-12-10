@@ -33,7 +33,7 @@ Verificar o que a política da organização permite.
 **Critérios de aceite:**
 - [ ] Modo agente disponível.
 - [ ] `.github/copilot-instructions.md` e `*.instructions.md` são lidos.
-- [ ] `*.prompt.md` (`/novo-teste`) funciona.
+- [ ] A skill `.github/skills/novo-teste` (`/novo-teste`) funciona ([ADR-0010](../adrs/E4-copilot/0010-skill-no-lugar-de-prompt-file.md)).
 - [ ] `*.agent.md` (agente personalizado) funciona; se não funcionar, registrar o modo degradado.
 - [ ] O agente consegue rodar comandos no terminal, e cada um pede aprovação.
 - [ ] `chat.tools.terminal.autoApprove` é permitido (opcional).

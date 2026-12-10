@@ -10,7 +10,7 @@ Test Tags         E4-H2    E4-H3
 ${INSTR}          ${RAIZ}/.github/copilot-instructions.md
 ${ROBOT}          ${RAIZ}/.github/instructions/robot.instructions.md
 ${AGENTE}         ${RAIZ}/.github/agents/testador-mainframe.agent.md
-${PROMPT}         ${RAIZ}/.github/prompts/novo-teste.prompt.md
+${SKILL}          ${RAIZ}/.github/skills/novo-teste/SKILL.md
 
 *** Test Cases ***                                         ARQUIVO      TRECHO
 Instrucoes Exigem Credenciais Por Variavel De Ambiente     ${INSTR}     \%{HML_SENHA}
@@ -28,7 +28,10 @@ Convencoes Exigem Esperado Em Variavel                     ${ROBOT}     prova de
 Agente Tem Ferramentas Limitadas                           ${AGENTE}    tools: ['read', 'edit', 'search', 'execute']
 Agente Faz Prova De Falha                                  ${AGENTE}    **Prova de falha.**
 Agente Para Antes De Efetivar                              ${AGENTE}    **[PARE]**, mostre a tela
-Prompt Usa O Agente Testador                               ${PROMPT}    agent: Testador Mainframe
+Skill Tem Nome Igual Ao Da Pasta                           ${SKILL}     name: novo-teste
+Skill Diz Quando Deve Ser Usada                            ${SKILL}     description: Use quando
+Skill Segue O Fluxo Do Agente Testador                     ${SKILL}     .github/agents/testador-mainframe.agent.md
+Skill Nao E Carregada Sozinha                              ${SKILL}     disable-model-invocation: true
 
 *** Keywords ***
 Arquivo Deve Conter

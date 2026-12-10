@@ -11,7 +11,7 @@ Os testes são criados por um agente, mas sempre com um humano supervisionando. 
   - `.github/copilot-instructions.md`
   - `.github/instructions/robot.instructions.md`
   - `.github/agents/testador-mainframe.agent.md`
-  - `.github/prompts/novo-teste.prompt.md`
+  - ~~`.github/prompts/novo-teste.prompt.md`~~ → substituído pela skill `.github/skills/novo-teste/SKILL.md` ([ADR-0010](0010-skill-no-lugar-de-prompt-file.md))
 - **Regras do agente:** sem credenciais, para em tela de efetivação, prova de falha obrigatória, sem commit.
 
 ## Alternativas consideradas
@@ -21,4 +21,4 @@ Os testes são criados por um agente, mas sempre com um humano supervisionando. 
 ## Consequências
 - Nenhum código para a supervisão: usa o que o VS Code já oferece.
 - Mais cliques para o analista. É o preço da segurança, e dá para ajustar com a lista de aprovação automática.
-- Se a política bloquear agentes personalizados, o fluxo vai para o prompt file + instruções (E4-H4).
+- Se a política bloquear agentes personalizados, o fluxo vai para a skill + instruções (E4-H4).

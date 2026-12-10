@@ -33,7 +33,7 @@ Analista ⇄ Copilot (modo agente, VS Code)
 | [E1: Simulador](E1-simulador.md) | Host TN3270 local com as telas de exemplo | E0 | Concluído |
 | [E2: Suíte de exemplo](E2-suite-exemplo.md) | Suíte de referência de Robot + Mainframe3270 | E1 | Concluído |
 | [E3: Sessão viva + CLI](E3-sessao-cli.md) | `m3270`: explorar telas pelo terminal | E1 | Concluído |
-| [E4: Copilot](E4-copilot.md) | Instruções, agente e prompt para o fluxo supervisionado | E2, E3 | Em andamento (falta o aceite com o Copilot real) |
+| [E4: Copilot](E4-copilot.md) | Instruções, agente e skill para o fluxo supervisionado | E2, E3 | Em andamento (falta o aceite com o Copilot real) |
 | [E5: Documentação](E5-documentacao.md) | Site Astro com referência gerada | E3 | Em andamento (falta validar o guia com alguém de fora) |
 | [E6: Piloto](E6-piloto.md) | Uma transação real de homologação | E4 | Pendente |
 
@@ -55,7 +55,7 @@ O que entrega e por quê, em 1–3 linhas.
 | Restrição | Decisão |
 |---|---|
 | **MCP não permitido** | O agente usa só o que o Copilot já tem: ler e editar arquivos e rodar comandos no terminal ([ADR-0002](../adrs/00-transversal/0002-sem-mcp-interface-via-terminal.md)). |
-| Copilot governado pela organização | Só recursos padrão do VS Code: `copilot-instructions.md`, `*.instructions.md`, `*.prompt.md`, `*.agent.md`. Se agentes personalizados estiverem bloqueados, o fluxo cai para instruções + prompt file. |
+| Copilot governado pela organização | Só recursos padrão do VS Code: `copilot-instructions.md`, `*.instructions.md`, `*.agent.md` e skills (`SKILL.md`). Se agentes personalizados estiverem bloqueados, o fluxo cai para instruções + skill. |
 | Sem admin | Python por usuário, wc3270 portátil (zip), tudo na pasta do projeto ou do perfil. |
 | PyPI bloqueado | Dependências: `robotframework`, `robotframework-mainframe3270` e as transitivas (`robotframework-pythonlibcore`, `html2image`). Repositório interno (Nexus/Artifactory) ou wheels offline. Nosso código não adiciona nenhuma. |
 | Antivírus/EDR | Binários: `python.exe`, `wc3270.exe`, `ws3270.exe`. Origem e hashes documentados para a liberação. |
@@ -92,7 +92,7 @@ MCP; Linux/s3270/x3270; lib 3270 própria; relatórios próprios/Allure; TN3270E
 
 ## Definições pendentes
 
-- Política do Copilot na organização: modo agente, agentes personalizados, prompt files, aprovação automática no terminal.
+- Política do Copilot na organização: modo agente, agentes personalizados, skills, aprovação automática no terminal.
 - `robotframework-mainframe3270` e dependências no repositório interno; versão do Python homologada.
 - Liberação de `wc3270.exe`/`ws3270.exe` no antivírus; uso de porta local em `127.0.0.1`.
 - Interface do primeiro alvo (CICS, TSO/ISPF, própria), codepage, modelo de terminal, TLS.

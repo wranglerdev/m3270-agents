@@ -41,9 +41,9 @@
 - [x] Revisão: cada regra fixa e cada convenção do E2 aparece nos arquivos. Automatizado em `tests/copilot.robot` (um caso por regra, com prova de falha).
 - [ ] Teste manual: pedir ao Copilot para escrever um `.robot` e verificar que ele segue as convenções sem lembrete.
 
-### E4-H3: Agente "Testador Mainframe" e prompt `/novo-teste`
+### E4-H3: Agente "Testador Mainframe" e skill `/novo-teste`
 **Status:** Em andamento (arquivos prontos e fluxo ensaiado; falta o aceite com o Copilot real, ver [E4-aceite](E4-aceite.md))
-`.github/agents/testador-mainframe.agent.md` (fluxo de 8 passos, ferramentas limitadas a leitura, edição e terminal) e `.github/prompts/novo-teste.prompt.md`.
+`.github/agents/testador-mainframe.agent.md` (fluxo de 8 passos, ferramentas limitadas a leitura, edição e terminal) e a skill `.github/skills/novo-teste/SKILL.md` ([ADR-0010](../adrs/E4-copilot/0010-skill-no-lugar-de-prompt-file.md), que substituiu o prompt file).
 
 **Critérios de aceite** (roteiro de aceite manual, registrado em `specs/E4-aceite.md` com data e resultado):
 - [ ] `/novo-teste` no simulador produz `suites/<cenario>.robot` que passa.
@@ -54,7 +54,7 @@
 
 ### E4-H4: Modo degradado (sem agente personalizado e/ou sem terminal)
 **Status:** Pendente (só se o E0-H3 apontar bloqueio)
-Instruções para o fluxo funcionar só com prompt file, e para o agente escrever `.robot` a partir de telas coladas pelo analista.
+Instruções para o fluxo funcionar só com a skill (ou com o prompt file, se a versão do VS Code não suportar skills), e para o agente escrever `.robot` a partir de telas coladas pelo analista.
 
 **Critérios de aceite:**
 - [ ] Roteiro do E4-H3 repetido no modo degradado, com as diferenças registradas.
