@@ -1,0 +1,11 @@
+{
+	// O VS Code oferece instalar estas extensões ao abrir o repositório.
+	// No banco, a política pode bloquear alguma: só Copilot Chat e RobotCode são essenciais.
+	"recommendations": [
+		"github.copilot-chat",
+		"d-biehl.robotcode",
+		"ms-python.python",
+		"astro-build.astro-vscode",
+		"unifiedjs.vscode-mdx"
+	]
+}

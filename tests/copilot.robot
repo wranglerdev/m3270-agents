@@ -11,6 +11,7 @@ ${INSTR}          ${RAIZ}/.github/copilot-instructions.md
 ${ROBOT}          ${RAIZ}/.github/instructions/robot.instructions.md
 ${AGENTE}         ${RAIZ}/.github/agents/testador-mainframe.agent.md
 ${SKILL}          ${RAIZ}/.github/skills/novo-teste/SKILL.md
+${EXTENSOES}      ${RAIZ}/.vscode/extensions.json
 
 *** Test Cases ***                                         ARQUIVO      TRECHO
 Instrucoes Exigem Credenciais Por Variavel De Ambiente     ${INSTR}     \%{HML_SENHA}
@@ -33,6 +34,8 @@ Skill Tem Nome Igual Ao Da Pasta                           ${SKILL}     name: no
 Skill Diz Quando Deve Ser Usada                            ${SKILL}     description: Use quando
 Skill Segue O Fluxo Do Agente Testador                     ${SKILL}     .github/agents/testador-mainframe.agent.md
 Skill Nao E Carregada Sozinha                              ${SKILL}     disable-model-invocation: true
+Repo Recomenda Copilot Chat                                ${EXTENSOES}    "github.copilot-chat"
+Repo Recomenda Extensao Do Robot Framework                 ${EXTENSOES}    "d-biehl.robotcode"
 
 *** Keywords ***
 Arquivo Deve Conter

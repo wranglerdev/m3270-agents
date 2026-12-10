@@ -10,6 +10,7 @@ description: Como instalar numa estação de banco, sem admin e sem internet.
 | Emulador | `wc3270-4.5ga6-noinstall-64.zip` (portátil, sem instalador). Para pedir a liberação no antivírus, use os hashes de [`tools/wc3270/HASHES.txt`](https://github.com/wranglerdev/m3270-agents/blob/main/tools/wc3270/HASHES.txt). |
 | Firewall | A CLI usa **named pipe** (sem porta TCP). No modo visível, a Mainframe3270 controla o `wc3270` por uma porta em `127.0.0.1` (`-scriptport`). Se for bloqueado, use o modo sem janela (padrão). |
 | Copilot | Modo agente, agentes personalizados (`.github/agents`), skills (`.github/skills`) e terminal habilitados pela política da organização. |
+| Extensões do VS Code | Ao abrir o repositório, o VS Code sugere as de [`.vscode/extensions.json`](https://github.com/wranglerdev/m3270-agents/blob/main/.vscode/extensions.json). Essenciais: **GitHub Copilot Chat** e **RobotCode** (Robot Framework). Python, Astro e MDX ajudam, mas são opcionais. Se a loja estiver bloqueada, peça a liberação por esses IDs: `github.copilot-chat`, `d-biehl.robotcode`. |
 | Node.js | **Não** é necessário na estação. Só o CI usa Node, para gerar este site. |
 
 ## Problemas conhecidos
