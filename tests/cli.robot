@@ -32,6 +32,19 @@ Start Funciona Com PYTHONIOENCODING Com Tratador De Erro
     ${r}=    M3270    start    --port    ${PORTA_SIM}    env:PYTHONIOENCODING=utf-8:surrogateescape
     Deve Passar    ${r}
 
+Start Repassa Argumentos Ao Emulador
+    [Tags]    E3-H6
+    Create Directory    ${DIR_SESSAO}
+    ${r}=    M3270    start    --port    ${PORTA_SIM}    --emulador    -codepage cp037
+    Deve Passar    ${r}
+
+Start Com Argumento De Emulador Invalido Falha
+    [Tags]    E3-H6
+    Create Directory    ${DIR_SESSAO}
+    ${r}=    M3270    start    --port    ${PORTA_SIM}    --timeout    5    --emulador    -opcao-que-nao-existe x
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    Não foi possível iniciar a sessão
+
 Stop Encerra A Sessao E Gera Log
     [Tags]    E3-H1
     Iniciar Sessao

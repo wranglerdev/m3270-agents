@@ -10,7 +10,7 @@
 
 | Comando | O que faz |
 |---|---|
-| `m3270 start [--host H] [--port P] [--visible] [--timeout S] [--ocioso S]` | Sobe a sessão Robot em segundo plano, que abre a conexão. |
+| `m3270 start [--host H] [--port P] [--visible] [--timeout S] [--ocioso S] [--emulador "ARGS"]` | Sobe a sessão Robot em segundo plano, que abre a conexão. |
 | `m3270 screen` | Tela atual com régua de colunas, números de linha e cursor. Somente leitura. |
 | `m3270 kw "<Keyword>" [args...]` | Executa uma keyword na sessão. Devolve `PASS`/`FAIL` + mensagem + tela. |
 | `m3270 steps` | Passos bem-sucedidos como linhas `.robot`, com argumentos não resolvidos. |
@@ -64,6 +64,14 @@ Named pipe por usuário com `authkey` aleatória em `.m3270/`. A sessão encerra
 **Critérios de aceite:**
 - `tests/seguranca.robot` › Cliente Sem Authkey E Recusado
 - `tests/seguranca.robot` › Sessao Ociosa Encerra Sozinha *(timeout configurável para o teste)*
+
+### E3-H6: Argumentos do emulador
+**Status:** Concluído
+Hosts de banco pedem codepage, proxy e outras opções do wc3270/ws3270. `--emulador "-codepage cp275"` repassa os argumentos (separados por espaço) ao `extra_args` do `Open Connection`. Surgiu ao escrever o guia de conexão.
+
+**Critérios de aceite:**
+- `tests/cli.robot` › Start Repassa Argumentos Ao Emulador
+- `tests/cli.robot` › Start Com Argumento De Emulador Invalido Falha
 
 ---
 

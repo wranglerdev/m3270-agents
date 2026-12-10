@@ -13,6 +13,7 @@ ${TIMEOUT}        30
 ${PIPE}           ${EMPTY}
 ${AUTHKEY}        ${EMPTY}
 ${OCIOSO}         900
+${EXTRA}          ${EMPTY}
 
 *** Test Cases ***
 Sessao Exploratoria
@@ -20,5 +21,6 @@ Sessao Exploratoria
 
 *** Keywords ***
 Conectar
-    Open Connection    ${HOST}    port=${PORTA}
+    ${extras}=    Evaluate    $EXTRA.split()
+    Open Connection    ${HOST}    port=${PORTA}    extra_args=${extras}
     Wait Field Detected

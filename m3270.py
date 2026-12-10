@@ -96,7 +96,8 @@ def cmd_start(a):
     with open(authkey, "wb") as f:
         f.write(secrets.token_bytes(32))
     variaveis = {"HOST": a.host, "PORTA": a.port, "VISIVEL": a.visible, "TIMEOUT": a.timeout,
-                 "PIPE": nome_pipe(os.getcwd()), "AUTHKEY": authkey, "OCIOSO": a.ocioso}
+                 "PIPE": nome_pipe(os.getcwd()), "AUTHKEY": authkey, "OCIOSO": a.ocioso,
+                 "EXTRA": a.emulador}
     comando = [sys.executable, "-m", "robot", "--outputdir", resultados]
     for nome, valor in variaveis.items():
         comando += ["--variable", "%s:%s" % (nome, valor)]
@@ -180,6 +181,9 @@ def main(argv=None):
     p.add_argument("--timeout", type=int, default=30, help="segundos para conectar (padrão: 30)")
     p.add_argument("--ocioso", type=int, default=900,
                    help="encerra após N segundos sem comandos (padrão: 900)")
+    p.add_argument("--emulador", default="", metavar="ARGS",
+                   help='argumentos repassados ao wc3270/ws3270, entre aspas '
+                        '(ex.: "-codepage cp275"); separados por espaço')
     p.set_defaults(func=cmd_start)
     sub.add_parser("screen", help="mostra a tela atual com régua e cursor").set_defaults(func=cmd_screen)
     p = sub.add_parser("kw", help="executa uma keyword do Robot na sessão")
