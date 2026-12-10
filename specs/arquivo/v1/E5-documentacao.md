@@ -1,6 +1,6 @@
 # E5: Documentação (Astro)
 
-**Status:** Em andamento · **Depende de:** E3 · **ADR:** [0009](../adrs/E5-documentacao/0009-docs-astro-starlight-gerada-em-ci.md)
+**Status:** Em andamento · **Depende de:** E3 · **ADR:** [0009](../../../adrs/E5-documentacao/0009-docs-astro-starlight-gerada-em-ci.md)
 
 **Objetivo:** site **Astro + Starlight** em `docs/`, gerado em CI. A estação corporativa não precisa de Node. O que é gerado vem do código e nunca é copiado à mão.
 

@@ -1,6 +1,6 @@
 # Suítes de negócio
 
-Testes das aplicações 3270, criados pelo agente (fluxo do E4) ou pelo time. `consulta_conta.robot` é a **referência**: novas suítes seguem as mesmas convenções ([E2](../specs/E2-suite-exemplo.md)).
+Testes das aplicações 3270, criados pelo agente (fluxo do E4) ou pelo time. `consulta_conta.robot` é a **referência**: novas suítes seguem as mesmas convenções ([E2](../specs/arquivo/v1/E2-suite-exemplo.md)).
 
 ```bash
 set HML_USUARIO=...   &   set HML_SENHA=...      # o analista define; nunca em arquivo

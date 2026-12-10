@@ -1,6 +1,6 @@
 # E4: Copilot (fluxo supervisionado)
 
-**Status:** Em andamento · **Depende de:** E2, E3 · **ADR:** [0008](../adrs/E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md)
+**Status:** Em andamento · **Depende de:** E2, E3 · **ADR:** [0008](../../../adrs/E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md)
 
 **Objetivo:** o analista roda `/novo-teste`, e o agente conduz o fluxo abaixo com um ponto de controle humano em cada passo.
 
@@ -43,7 +43,7 @@
 
 ### E4-H3: Agente "Testador Mainframe" e skill `/novo-teste`
 **Status:** Em andamento (arquivos prontos e fluxo ensaiado; falta o aceite com o Copilot real, ver [E4-aceite](E4-aceite.md))
-`.github/agents/testador-mainframe.agent.md` (fluxo de 8 passos, ferramentas limitadas a leitura, edição e terminal) e a skill `.github/skills/novo-teste/SKILL.md` ([ADR-0010](../adrs/E4-copilot/0010-skill-no-lugar-de-prompt-file.md), que substituiu o prompt file).
+`.github/agents/testador-mainframe.agent.md` (fluxo de 8 passos, ferramentas limitadas a leitura, edição e terminal) e a skill `.github/skills/novo-teste/SKILL.md` ([ADR-0010](../../../adrs/E4-copilot/0010-skill-no-lugar-de-prompt-file.md), que substituiu o prompt file).
 
 **Critérios de aceite** (roteiro de aceite manual, registrado em `specs/E4-aceite.md` com data e resultado):
 - [ ] `/novo-teste` no simulador produz `suites/<cenario>.robot` que passa.

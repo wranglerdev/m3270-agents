@@ -1,3 +1,9 @@
+# Specs v1 (arquivado em 2026-12-09)
+
+> **Arquivo.** Backlog do primeiro incremento (E0–E6), congelado como estava. O backlog ativo está em [`specs/README.md`](../../README.md).
+>
+> **Estado no arquivamento:** tudo o que dependia só do repositório foi entregue (E1, E2, E3 concluídos; arquivos do E4 e site do E5 prontos; suíte do projeto com 62 casos verdes; site com 14 páginas gerando sem erro). O que ficou aberto depende da estação corporativa ou de pessoas: E0 (spike no banco), E4-H2/H3/H4 (aceite com o Copilot real), E5-H4 (validação do guia por alguém de fora) e E6 (piloto). Essas histórias foram levadas, com os mesmos IDs, para o [E13: Validação no banco](../../E13-validacao-banco.md).
+
 # Specs: visão e backlog
 
 ## Visão
@@ -54,7 +60,7 @@ O que entrega e por quê, em 1–3 linhas.
 
 | Restrição | Decisão |
 |---|---|
-| **MCP não permitido** | O agente usa só o que o Copilot já tem: ler e editar arquivos e rodar comandos no terminal ([ADR-0002](../adrs/00-transversal/0002-sem-mcp-interface-via-terminal.md)). |
+| **MCP não permitido** | O agente usa só o que o Copilot já tem: ler e editar arquivos e rodar comandos no terminal ([ADR-0002](../../../adrs/00-transversal/0002-sem-mcp-interface-via-terminal.md)). |
 | Copilot governado pela organização | Só recursos padrão do VS Code: `copilot-instructions.md`, `*.instructions.md`, `*.agent.md` e skills (`SKILL.md`). Se agentes personalizados estiverem bloqueados, o fluxo cai para instruções + skill. |
 | Sem admin | Python por usuário, wc3270 portátil (zip), tudo na pasta do projeto ou do perfil. |
 | PyPI bloqueado | Dependências: `robotframework`, `robotframework-mainframe3270` e as transitivas (`robotframework-pythonlibcore`, `html2image`). Repositório interno (Nexus/Artifactory) ou wheels offline. Nosso código não adiciona nenhuma. |
@@ -82,7 +88,7 @@ O que entrega e por quê, em 1–3 linhas.
 |---|---|
 | Política desabilita agentes personalizados ou o terminal no Copilot | E0 verifica. Sem terminal, o modo degradado é o agente escrever `.robot` a partir de telas coladas pelo analista. |
 | `-scriptport` bloqueado | `visible=False`; o analista acompanha pelo `m3270 screen`. |
-| `BuiltIn().run_keyword` num loop longo afeta log/status | E0 verifica. Alternativa no [ADR-0006](../adrs/E3-sessao-cli/0006-sessao-viva-dentro-do-robot.md). |
+| `BuiltIn().run_keyword` num loop longo afeta log/status | E0 verifica. Alternativa no [ADR-0006](../../../adrs/E3-sessao-cli/0006-sessao-viva-dentro-do-robot.md). |
 | Agente "inventa" coordenadas | Toda coordenada vem do `m3270 screen` ou de `Get String Positions`, e todo passo é executado antes de virar teste. |
 | Telas mudam em homologação | Coordenadas isoladas nos `.resource` por tela. |
 

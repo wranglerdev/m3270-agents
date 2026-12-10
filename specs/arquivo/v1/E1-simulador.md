@@ -1,6 +1,6 @@
 # E1: Simulador de mainframe
 
-**Status:** Concluído · **Depende de:** E0 · **ADR:** [0005](../adrs/E1-simulador/0005-simulador-tn3270-proprio-em-stdlib.md)
+**Status:** Concluído · **Depende de:** E0 · **ADR:** [0005](../../../adrs/E1-simulador/0005-simulador-tn3270-proprio-em-stdlib.md)
 
 **Objetivo:** host TN3270 local e determinístico, para três usos:
 1. fixture da suíte do projeto;

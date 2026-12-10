@@ -15,7 +15,7 @@ Instalar `robotframework` e `robotframework-mainframe3270` (e as transitivas `ro
 **Critérios de aceite:**
 - [ ] Versão do Python homologada registrada (precisa ser ≥ 3.8).
 - [ ] Pacotes instalados sem admin, com as versões anotadas para o `requirements.txt`.
-- Registro: [ADR-0001](../adrs/00-transversal/0001-usar-mainframe3270.md)
+- Registro: [ADR-0001](../../../adrs/00-transversal/0001-usar-mainframe3270.md)
 
 ### E0-H2: Emulador portátil roda sem bloqueio
 **Status:** Em andamento (validado localmente; falta a estação corporativa)
@@ -33,11 +33,11 @@ Verificar o que a política da organização permite.
 **Critérios de aceite:**
 - [ ] Modo agente disponível.
 - [ ] `.github/copilot-instructions.md` e `*.instructions.md` são lidos.
-- [ ] A skill `.github/skills/novo-teste` (`/novo-teste`) funciona ([ADR-0010](../adrs/E4-copilot/0010-skill-no-lugar-de-prompt-file.md)).
+- [ ] A skill `.github/skills/novo-teste` (`/novo-teste`) funciona ([ADR-0010](../../../adrs/E4-copilot/0010-skill-no-lugar-de-prompt-file.md)).
 - [ ] `*.agent.md` (agente personalizado) funciona; se não funcionar, registrar o modo degradado.
 - [ ] O agente consegue rodar comandos no terminal, e cada um pede aprovação.
 - [ ] `chat.tools.terminal.autoApprove` é permitido (opcional).
-- Registro: [ADR-0008](../adrs/E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md)
+- Registro: [ADR-0008](../../../adrs/E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md)
 
 ### E0-H4: Sessão Robot viva é viável
 **Status:** Em andamento (validado localmente; falta a estação corporativa)
@@ -47,7 +47,7 @@ Protótipo de uns 30 linhas: um teste Robot que, em loop, lê comandos de um nam
 - [ ] Uma keyword que falha dentro do loop não derruba a sessão e não marca estados estranhos no `log.html`.
 - [ ] `%{VAR}` passado sem resolver ao `BuiltIn().run_keyword` funciona, e o log mostra a referência, não o valor.
 - [ ] Named pipe (`multiprocessing.connection`, `\\.\pipe\...`) funciona sem alerta de segurança.
-- Registro: [ADR-0006](../adrs/E3-sessao-cli/0006-sessao-viva-dentro-do-robot.md), [ADR-0007](../adrs/E3-sessao-cli/0007-named-pipe-entre-cli-e-sessao.md)
+- Registro: [ADR-0006](../../../adrs/E3-sessao-cli/0006-sessao-viva-dentro-do-robot.md), [ADR-0007](../../../adrs/E3-sessao-cli/0007-named-pipe-entre-cli-e-sessao.md)
 
 ### E0-H5: Comportamento do host de homologação
 **Status:** Em andamento (validado localmente; falta a estação corporativa)
@@ -57,7 +57,7 @@ Conectar manualmente ao host de homologação, só com leitura.
 - [ ] Tipo de interface (CICS, TSO/ISPF, própria), modelo de terminal e codepage registrados.
 - [ ] Uso de TLS (`L:host:porta`) e validação do certificado pela CA interna.
 - [ ] Campo de senha não aparece em `Read All Screen` nem em `Take Screenshot`.
-- Registro: [ADR-0004](../adrs/00-transversal/0004-segredos-somente-por-variavel-de-ambiente.md)
+- Registro: [ADR-0004](../../../adrs/00-transversal/0004-segredos-somente-por-variavel-de-ambiente.md)
 
 ---
 

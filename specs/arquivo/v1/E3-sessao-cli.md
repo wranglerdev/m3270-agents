@@ -1,6 +1,6 @@
 # E3: Sessão viva + CLI `m3270`
 
-**Status:** Concluído · **Depende de:** E1 · **ADRs:** [0006](../adrs/E3-sessao-cli/0006-sessao-viva-dentro-do-robot.md), [0007](../adrs/E3-sessao-cli/0007-named-pipe-entre-cli-e-sessao.md), [0004](../adrs/00-transversal/0004-segredos-somente-por-variavel-de-ambiente.md)
+**Status:** Concluído · **Depende de:** E1 · **ADRs:** [0006](../../../adrs/E3-sessao-cli/0006-sessao-viva-dentro-do-robot.md), [0007](../../../adrs/E3-sessao-cli/0007-named-pipe-entre-cli-e-sessao.md), [0004](../../../adrs/00-transversal/0004-segredos-somente-por-variavel-de-ambiente.md)
 
 **Objetivo:** o agente explora telas pelo terminal, um comando por vez, usando **as mesmas keywords** da suíte final. O que funcionou sai pronto como passos `.robot`.
 

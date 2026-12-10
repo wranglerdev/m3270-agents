@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Permite que o **GitHub Copilot (modo agente, VS Code)** crie testes automatizados de aplicações mainframe 3270/COBOL em **Robot Framework + Mainframe3270**, sempre com um humano supervisionando. Ambiente-alvo: estação Windows corporativa de banco.
 
 - Visão, restrições e riscos: [`specs/README.md`](specs/README.md)
-- Backlog por épico: [`specs/`](specs/)
+- Backlog por épico (incremento 2, E7–E13): [`specs/`](specs/). O incremento 1 (E0–E6) está arquivado em [`specs/arquivo/v1/`](specs/arquivo/v1/README.md).
+- Meta do incremento 2: paridade com o **Playwright MCP** via subcomandos da CLI (`fields`, `fill`, `press`, `steps --suite`, `resultado`...), sempre gravando keywords da Mainframe3270 ([ADR-0011](adrs/E9-acoes/0011-comandos-de-alto-nivel-gravam-keywords-da-mainframe3270.md)).
 - Decisões de arquitetura: [`adrs/`](adrs/)
 
 ## Autonomia: revisão humana mínima
@@ -77,7 +78,7 @@ m3270-agents/
 │  └─ workflows/docs.yml          # CI: gera a referência e o site                    (E5)
 ├─ docs/                          # Astro + Starlight, gerado em CI                   (E5)
 │  └─ scripts/gerar_referencia.py # libdoc da Mainframe3270 + --help da CLI → src/data/*.json
-├─ specs/                         # visão + backlog por épico
+├─ specs/                         # visão + backlog ativo por épico; arquivo/v1/ = incremento 1
 ├─ adrs/                          # decisões de arquitetura, uma pasta por épico
 ├─ tools/wc3270/                  # wc3270/ws3270 portátil (não versionado) + HASHES.txt
 └─ requirements.txt               # versões fixas
@@ -119,7 +120,7 @@ Se o `robot` quebrar com `unknown encoding: utf-8:surrogateescape`, rode antes `
 
 ## Fluxo de trabalho
 
-1. Pegue a próxima história **pendente** do épico ativo em `specs/`.
+1. Pegue a próxima história **pendente** do épico ativo em `specs/` (ordem em `specs/README.md`; `specs/arquivo/` é só leitura).
 2. Decisão de arquitetura nova ou alterada? Escreva ou atualize o ADR na pasta do épico (`adrs/<épico>/`) **antes** do código.
 3. Escreva os casos `.robot` dos critérios de aceite e veja-os falhar.
 4. Implemente o mínimo para passar. Refatore com a suíte verde.
