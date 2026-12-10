@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation     E3: segredos e proteção da sessão viva.
+Documentation     E3, E8–E11: segredos e proteção da sessão viva.
 Resource          resources/cli.resource
 Library           resources/Sessao.py
 Test Teardown     Parar Sessao Se Ativa
@@ -45,3 +45,24 @@ Sessao Ociosa Encerra Sozinha
     ${r}=    M3270    screen
     Deve Falhar    ${r}
     Should Contain    ${r.stdout}    Nenhuma sessão ativa
+
+Fields Nunca Mostra Conteudo De Campo Oculto
+    [Documentation]    O ReadBuffer devolve o que foi digitado no campo oculto: o filtro é a única barreira (ADR-0012).
+    [Tags]    E8-H1
+    Iniciar Sessao    env:HML_SENHA=${SEGREDO}
+    M3270    kw    Write Bare In Position    \%{HML_SENHA}    11    20
+    ${r}=    M3270    fields
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    (oculto)
+    Should Not Contain    ${r.stdout}    ${SEGREDO}    Segredo vazou no fields    values=False
+
+History Nunca Contem O Valor De Um Segredo
+    [Documentation]    Inclusive na mensagem de falha de uma asserção que (indevidamente) usa o segredo.
+    [Tags]    E8-H3
+    Iniciar Sessao    env:HML_SENHA=${SEGREDO}
+    M3270    kw    Write Bare In Position    \%{HML_SENHA}    11    20
+    ${kw}=    M3270    kw    Page Should Contain String    \%{HML_SENHA}
+    Should Not Contain    ${kw.stdout}    ${SEGREDO}    Segredo vazou na saída do kw    values=False
+    ${r}=    M3270    history
+    Should Contain    ${r.stdout}    \%{HML_SENHA}
+    Should Not Contain    ${r.stdout}    ${SEGREDO}    Segredo vazou no history    values=False

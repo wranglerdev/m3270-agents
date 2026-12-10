@@ -11,7 +11,7 @@
 Na `CONSULTA`, agência e conta passam a ser numéricas. Na `EFETIVAR`, aparece um campo de entrada pré-preenchido (`MOEDA: BRL`) e um campo intensificado. Base para o `fields` (E8-H1) mostrar atributos reais.
 
 **Critérios de aceite:**
-- `tests/simulador.robot` › Campo Numerico Recusa Letra *(o host recusa no Enter com `SOMENTE NUMEROS`; o ws3270 4.5 não trava a digitação por padrão)*
+- `tests/simulador.robot` › Campo Numerico Recusa Letra *(validação no host, com `SOMENTE NUMEROS` na linha 24, para não depender da configuração de trava numérica do emulador)*
 - `tests/simulador.robot` › Campo Pre Preenchido Aparece Na Tela
 - Os casos do E1 e do E4-H1 continuam verdes.
 

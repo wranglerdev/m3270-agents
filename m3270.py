@@ -7,6 +7,12 @@ Comandos:
   steps   imprime os passos bem-sucedidos como linhas .robot
   stop    encerra a sessão e informa o log.html da exploração
 
+Leitura (somente leitura):
+  fields    campos de entrada da tela, com ref, posição, atributos e rótulo
+  status    host, conexão, passos no diário e ociosidade
+  history   comandos da sessão, inclusive os que falharam
+  keywords  keywords disponíveis na sessão, com argumentos
+
 Segredos: use '%{VAR}' (aspas simples no PowerShell). O valor nunca aparece no steps nem no log.
 """
 import argparse
@@ -157,6 +163,59 @@ def cmd_steps(a):
     return 0
 
 
+def cmd_fields(a):
+    resposta = enviar({"cmd": "fields"})
+    if resposta is None:
+        return sem_sessao()
+    if resposta["status"] != "PASS":
+        print("FAIL: %s" % resposta["mensagem"])
+        return 1
+    print("%-4s %-5s %-4s %-4s %-20s %-14s %s" % (
+        "ref", "linha", "col", "tam", "atributos", "rótulo", "conteúdo"))
+    for c in resposta["campos"]:
+        conteudo = "(oculto)" if c["conteudo"] is None else c["conteudo"]
+        print(("%-4s %-5d %-4d %-4d %-20s %-14s %s" % (
+            c["ref"], c["linha"], c["coluna"], c["tamanho"], ",".join(c["atributos"]),
+            c["rotulo"], conteudo)).rstrip())
+    if not resposta["campos"]:
+        print("(nenhum campo de entrada nesta tela)")
+    return 0
+
+
+def cmd_status(a):
+    r = enviar({"cmd": "status"})
+    if r is None:
+        return sem_sessao()
+    print("Host: %s:%s" % (r["host"], r["porta"]))
+    print("Conectado: %s" % ("sim" if r["conectado"] else "não"))
+    print("Passos no diário: %d" % r["passos"])
+    print("Ociosa havia %d s antes deste comando" % r["ociosa_havia"])
+    print("Encerra sozinha em %d s sem comandos (limite: %d s)" % (r["ocioso"], r["ocioso"]))
+    return 0
+
+
+def cmd_history(a):
+    resposta = enviar({"cmd": "history"})
+    if resposta is None:
+        return sem_sessao()
+    historico = resposta["historico"]
+    inicio = max(0, len(historico) - a.n) if a.n else 0
+    for numero, h in enumerate(historico[inicio:], inicio + 1):
+        print("%3d  %-4s  %s %s" % (numero, h["status"], h["comando"], "    ".join(h["partes"])))
+        if h["mensagem"]:
+            print("           %s" % h["mensagem"].replace("\n", "\n           "))
+    return 0
+
+
+def cmd_keywords(a):
+    resposta = enviar({"cmd": "keywords", "filtro": a.filtro})
+    if resposta is None:
+        return sem_sessao()
+    for nome, args, origem in resposta["keywords"]:
+        print("%-36s %s  [%s]" % (nome, args, origem))
+    return 0
+
+
 def cmd_stop(a):
     if enviar({"cmd": "stop"}) is None:
         return sem_sessao()
@@ -192,6 +251,15 @@ def main(argv=None):
     p.set_defaults(func=cmd_kw)
     sub.add_parser("steps", help="passos bem-sucedidos como linhas .robot").set_defaults(func=cmd_steps)
     sub.add_parser("stop", help="encerra a sessão").set_defaults(func=cmd_stop)
+    sub.add_parser("fields", help="campos de entrada da tela (ref, posição, atributos, rótulo)"
+                   ).set_defaults(func=cmd_fields)
+    sub.add_parser("status", help="estado da sessão").set_defaults(func=cmd_status)
+    p = sub.add_parser("history", help="comandos da sessão, inclusive os que falharam")
+    p.add_argument("-n", type=int, default=0, help="só os últimos N")
+    p.set_defaults(func=cmd_history)
+    p = sub.add_parser("keywords", help="keywords disponíveis na sessão, com argumentos")
+    p.add_argument("filtro", nargs="?", default="", help="só as que contêm este texto")
+    p.set_defaults(func=cmd_keywords)
     a = parser.parse_args(argv)
     return a.func(a)
 

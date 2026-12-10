@@ -1,6 +1,6 @@
 # E8: Leitura estruturada da tela
 
-**Status:** Pendente · **Depende de:** E7 · **ADR:** [0012](../adrs/E8-leitura/0012-campos-via-readbuffer-da-conexao-da-mainframe3270.md)
+**Status:** Concluído · **Depende de:** E7 · **ADR:** [0012](../adrs/E8-leitura/0012-campos-via-readbuffer-da-conexao-da-mainframe3270.md)
 
 **Objetivo:** o equivalente ao `browser_snapshot` e ao console do Playwright MCP. O agente deixa de deduzir campos e coordenadas lendo a régua e passa a receber a lista de campos com uma **ref** estável, além do estado da sessão e do histórico de comandos.
 
@@ -14,8 +14,8 @@
 ---
 
 ### E8-H1: `fields`
-**Status:** Pendente
-Lê o buffer com `ReadBuffer` (ADR-0012) e lista só os campos **não protegidos**, em ordem de tela. Ref = `c1`, `c2`... por ordem; vale até a próxima mudança de tela. Atributos: `oculto`, `numerico`, `intenso`, `modificado`. Rótulo: texto protegido imediatamente à esquerda, na mesma linha. **Conteúdo de campo oculto nunca aparece** (mostra `(oculto)`).
+**Status:** Concluído
+Lê o buffer com `ReadBuffer` (ADR-0012) e lista só os campos **não protegidos**, em ordem de tela. Ref = `c1`, `c2`... por ordem de tela; é recalculada a cada leitura, então vale enquanto a tela não muda. Atributos: `oculto`, `numerico`, `intenso`, `modificado`. Rótulo: texto protegido imediatamente à esquerda, na mesma linha. **Conteúdo de campo oculto nunca aparece** (mostra `(oculto)`).
 
 ```
 ref  linha  col  tam  atributos         rótulo     conteúdo
@@ -30,7 +30,7 @@ c2   11     20   8    oculto            SENHA..:   (oculto)
 - `tests/seguranca.robot` › Fields Nunca Mostra Conteudo De Campo Oculto *(prova de falha: desligar o filtro faz o caso falhar)*
 
 ### E8-H2: `status`
-**Status:** Pendente
+**Status:** Concluído
 Para o agente saber se a sessão ainda existe antes de agir, e quanto tempo falta para ela encerrar sozinha.
 
 **Critérios de aceite:**
@@ -39,7 +39,7 @@ Para o agente saber se a sessão ainda existe antes de agir, e quanto tempo falt
 - `tests/cli.robot` › Status Sem Sessao Informa E Retorna Codigo De Erro
 
 ### E8-H3: `history`
-**Status:** Pendente
+**Status:** Concluído
 O `steps` só guarda o que deu PASS. O `history` mostra tudo, na ordem, com a mensagem de falha: é o que o agente consulta para entender por que um passo não funcionou. Argumentos como foram digitados (`%{VAR}`, nunca o valor).
 
 **Critérios de aceite:**
@@ -48,7 +48,7 @@ O `steps` só guarda o que deu PASS. O `history` mostra tudo, na ordem, com a me
 - `tests/seguranca.robot` › History Nunca Contem O Valor De Um Segredo
 
 ### E8-H4: `keywords`
-**Status:** Pendente
+**Status:** Concluído
 Lista as keywords das bibliotecas e resources importados **na sessão** (Mainframe3270, BuiltIn e o que vier de `Import Resource`, ver E9-H3), com a assinatura. Com `filtro`, só as que contêm o texto. Evita o agente inventar nome ou argumento de keyword.
 
 **Critérios de aceite:**
@@ -60,3 +60,10 @@ Lista as keywords das bibliotecas e resources importados **na sessão** (Mainfra
 
 ## Backlog futuro
 - `screen --diff`: destacar o que mudou desde a tela anterior.
+
+## Notas de implementação
+
+- O `ReadBuffer` devolve o conteúdo digitado em campo oculto (ver ADR-0012). O filtro fica em `ler_campos()`, na `SessaoViva.py`. Prova de falha feita: sem o filtro, `Fields Nunca Mostra Conteudo De Campo Oculto` falha.
+- As mensagens de falha (do `kw` e do `history`) passam por um mascaramento: o valor de cada `%{VAR}` usado nos argumentos volta a ser a referência. Prova de falha feita com `History Nunca Contem O Valor De Um Segredo`. Isso **não** protege o `output.xml` da exploração: asserção sobre segredo continua proibida.
+- O `status` reinicia a contagem de ociosidade, como qualquer comando. Por isso mostra também há quanto tempo a sessão estava ociosa antes dele.
+- O `Run Process` do Robot trava quando a saída enche o pipe. Testes com saída grande (`keywords` sem filtro) mandam o stdout para arquivo.

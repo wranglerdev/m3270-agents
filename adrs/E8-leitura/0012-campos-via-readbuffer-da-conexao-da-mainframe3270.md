@@ -7,6 +7,8 @@ O `m3270 fields` (E8-H1) precisa saber onde começa cada campo e seus atributos 
 
 Verificado em 2026-12-09 contra o simulador: `BuiltIn().get_library_instance("Mainframe3270").mf.exec_command(b"ReadBuffer(Ascii)").data` devolve as 24 linhas; o campo de senha aparece como `SF(c0=cc)` (não protegido, não exibível) e o de usuário como `SF(c0=c0)`.
 
+**Achado importante:** depois de digitar no campo de senha, o `ReadBuffer` devolve o conteúdo em claro (`SF(c0=cd) 53 45 4e 48 41 30 31` = `SENHA01`). O atributo não exibível só esconde na tela; o buffer guarda o valor.
+
 ## Decisão
 A `SessaoViva.py` lê o buffer pela conexão atual da instância da Mainframe3270 (`.mf`, o `Emulator` do `py3270` embutido), **numa única função** coberta por teste. O conteúdo de campo com atributo não exibível é descartado nessa função, antes de qualquer formatação, log ou resposta pelo pipe.
 

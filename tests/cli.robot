@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation     E3: CLI m3270 + sessão Robot viva.
+Documentation     E3, E8–E11: CLI m3270 + sessão Robot viva.
 Resource          resources/cli.resource
 Test Teardown     Parar Sessao Se Ativa
 
@@ -139,3 +139,98 @@ Steps Gera Linhas Robot Validas
     ${g}=    Run Process    ${PYTHON}    -m    robot    --outputdir    ${OUTPUT DIR}${/}gerado
     ...    ${DIR_SESSAO}${/}gerado.robot    stderr=STDOUT
     Should Be Equal As Integers    ${g.rc}    0    ${g.stdout}
+
+Fields Lista Os Campos Do Login Com Posicao E Rotulo
+    [Tags]    E8-H1
+    Iniciar Sessao
+    M3270    kw    Write Bare In Position    TESTE01    10    20
+    ${r}=    M3270    fields
+    Deve Passar    ${r}
+    Should Match Regexp    ${r.stdout}    (?m)^c1 +10 +20 +8 .*USUARIO: +TESTE01 *$
+    Should Match Regexp    ${r.stdout}    (?m)^c2 +11 +20 +8 +oculto +SENHA\\.\\.: +\\(oculto\\) *$
+
+Fields Mostra Atributo Numerico
+    [Tags]    E8-H1
+    Iniciar Sessao
+    Ir Para Opcao    1
+    ${r}=    M3270    fields
+    Deve Passar    ${r}
+    Should Match Regexp    ${r.stdout}    (?m)^c1 +8 +20 +4 +numerico +AGENCIA:
+    Should Match Regexp    ${r.stdout}    (?m)^c2 +9 +20 +7 +numerico +CONTA\\.\\.:
+
+Fields Sem Sessao Orienta A Rodar Start
+    [Tags]    E8-H1
+    Create Directory    ${DIR_SESSAO}
+    ${r}=    M3270    fields
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    m3270 start
+
+Status Mostra Host Porta E Passos
+    [Tags]    E8-H2
+    Iniciar Sessao
+    M3270    kw    Write Bare In Position    TESTE01    10    20
+    ${r}=    M3270    status
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    Host: 127.0.0.1:${PORTA_SIM}
+    Should Contain    ${r.stdout}    Conectado: sim
+    Should Contain    ${r.stdout}    Passos no diário: 1
+
+Status Mostra Tempo Ate Encerrar Por Ociosidade
+    [Tags]    E8-H2
+    Iniciar Sessao
+    ${r}=    M3270    status
+    Should Match Regexp    ${r.stdout}    Encerra sozinha em \\d+ s sem comandos \\(limite: 120 s\\)
+
+Status Sem Sessao Informa E Retorna Codigo De Erro
+    [Tags]    E8-H2
+    Create Directory    ${DIR_SESSAO}
+    ${r}=    M3270    status
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    Nenhuma sessão ativa
+
+History Inclui Passos Que Falharam Com Mensagem
+    [Tags]    E8-H3
+    Iniciar Sessao
+    M3270    kw    Write Bare In Position    TESTE01    10    20
+    M3270    kw    Page Should Contain String    TEXTO QUE NAO EXISTE
+    ${r}=    M3270    history
+    Deve Passar    ${r}
+    Should Match Regexp    ${r.stdout}    (?m)^ *1 +PASS +kw Write Bare In Position +TESTE01 +10 +20$
+    Should Match Regexp    ${r.stdout}    (?m)^ *2 +FAIL +kw Page Should Contain String +TEXTO QUE NAO EXISTE$
+    Should Contain    ${r.stdout}    was not found
+
+History Limita Aos Ultimos N
+    [Tags]    E8-H3
+    Iniciar Sessao
+    M3270    kw    Move Cursor To    11    20
+    M3270    kw    Move Cursor To    10    20
+    ${r}=    M3270    history    -n    1
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    Move Cursor To${SPACE * 4}10${SPACE * 4}20
+    Should Not Contain    ${r.stdout}    Move Cursor To${SPACE * 4}11
+
+Keywords Lista As Da Mainframe3270 Com Argumentos
+    [Tags]    E8-H4
+    [Documentation]    Saída grande vai para arquivo: o Run Process trava se ela encher o pipe.
+    Iniciar Sessao
+    ${r}=    M3270    keywords    stdout=${DIR_SESSAO}${/}keywords.txt
+    Deve Passar    ${r}
+    Should Match Regexp    ${r.stdout}    (?m)^Write Bare In Position +txt.*ypos.*xpos.*Mainframe3270
+    Should Contain    ${r.stdout}    Should Be Equal
+
+Keywords Filtra Por Texto
+    [Tags]    E8-H4
+    Iniciar Sessao
+    ${r}=    M3270    keywords    bare in
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    Write Bare In Position
+    Should Not Contain    ${r.stdout}    Send Enter
+
+Keywords Inclui Resource Importado Na Sessao
+    [Tags]    E8-H4
+    Iniciar Sessao
+    ${login}=    Caminho Robot    suites/resources/telas/login.resource
+    ${r}=    M3270    kw    Import Resource    ${login}
+    Deve Passar    ${r}
+    ${r}=    M3270    keywords    login
+    Should Match Regexp    ${r.stdout}    (?m)^Fazer Login +usuario.*senha.*login

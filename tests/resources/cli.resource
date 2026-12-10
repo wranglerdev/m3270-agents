@@ -30,3 +30,23 @@ Iniciar Sessao
 
 Parar Sessao Se Ativa
     M3270    stop
+
+Logar Pela Sessao
+    [Documentation]    Login no simulador pela sessão viva, com keywords da Mainframe3270.
+    M3270    kw    Write Bare In Position    ${USUARIO_SIM}    10    20
+    M3270    kw    Write Bare In Position    ${SENHA_SIM}    11    20
+    M3270    kw    Send Enter
+    M3270    kw    Wait Field Detected
+
+Ir Para Opcao
+    [Arguments]    ${opcao}
+    Logar Pela Sessao
+    M3270    kw    Write Bare In Position    ${opcao}    20    13
+    M3270    kw    Send Enter
+    M3270    kw    Wait Field Detected
+
+Caminho Robot
+    [Documentation]    Caminho absoluto com barras normais (a barra invertida é escape no Robot).
+    [Arguments]    ${relativo}
+    ${caminho}=    Evaluate    os.path.abspath(os.path.join(r'''${RAIZ}''', r'''${relativo}''')).replace(os.sep, '/')    modules=os
+    RETURN    ${caminho}
