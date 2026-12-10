@@ -34,7 +34,7 @@ Analista ⇄ Copilot (modo agente, VS Code)
 | [E2: Suíte de exemplo](E2-suite-exemplo.md) | Suíte de referência de Robot + Mainframe3270 | E1 | Concluído |
 | [E3: Sessão viva + CLI](E3-sessao-cli.md) | `m3270`: explorar telas pelo terminal | E1 | Concluído |
 | [E4: Copilot](E4-copilot.md) | Instruções, agente e prompt para o fluxo supervisionado | E2, E3 | Em andamento (falta o aceite com o Copilot real) |
-| [E5: Documentação](E5-documentacao.md) | Site Astro com referência gerada | E3 | Pendente |
+| [E5: Documentação](E5-documentacao.md) | Site Astro com referência gerada | E3 | Em andamento (falta validar o guia com alguém de fora) |
 | [E6: Piloto](E6-piloto.md) | Uma transação real de homologação | E4 | Pendente |
 
 Status possíveis: `Pendente` → `Em andamento` → `Concluído`. Cada história tem um ID (`E3-H2`), usado no rodapé dos commits (`Refs: E3-H2`).

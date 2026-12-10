@@ -66,10 +66,13 @@ m3270-agents/
 │  ├─ consulta_conta.robot
 │  └─ resources/telas/*.resource  # uma por tela: coordenadas + keywords de negócio
 ├─ tests/                         # suíte do PRÓPRIO projeto, em Robot
-│  ├─ __init__.robot              # sobe/derruba o simulador
-│  ├─ simulador.robot  cli.robot  seguranca.robot  exemplo.robot
-├─ .github/                       # instruções e agente do Copilot                    (E4)
+│  ├─ __init__.robot              # sobe/derruba o simulador (porta 3271) e põe tools/wc3270 no PATH
+│  ├─ simulador.robot  cli.robot  seguranca.robot  exemplo.robot  copilot.robot  documentacao.robot
+│  └─ resources/                  # comum.resource, cli.resource e helpers Python de teste
+├─ .github/                       # instruções, agente e prompt do Copilot            (E4)
+│  └─ workflows/docs.yml          # CI: gera a referência e o site                    (E5)
 ├─ docs/                          # Astro + Starlight, gerado em CI                   (E5)
+│  └─ scripts/gerar_referencia.py # libdoc da Mainframe3270 + --help da CLI → src/data/*.json
 ├─ specs/                         # visão + backlog por épico
 ├─ adrs/                          # decisões de arquitetura, uma pasta por épico
 ├─ tools/wc3270/                  # wc3270/ws3270 portátil (não versionado) + HASHES.txt
