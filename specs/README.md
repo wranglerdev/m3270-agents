@@ -50,7 +50,7 @@ Analista ⇄ Copilot (modo agente, VS Code)
 | [E10: Geração de suíte](E10-geracao.md) | `steps --suite`, trechos do diário, gravação manual (spike: rejeitada) | E9 | Concluído |
 | [E11: Diagnóstico](E11-diagnostico.md) | `resultado` e tela registrada na falha | E3 | Concluído |
 | [E12: Copilot e docs v2](E12-copilot-docs.md) | Instruções, skills e site com as ferramentas novas | E8–E11 | Em andamento (falta validação manual) |
-| [E13: Validação no banco](E13-validacao-banco.md) | Pendências do incremento 1 na estação corporativa e piloto | — | Em andamento |
+| [E13: Validação no banco](E13-validacao-banco.md) | Pendências dos dois incrementos no ambiente real, com o roteiro [HOMOLOGAR.md](../HOMOLOGAR.md) | — | Em andamento |
 
 Ordem sugerida: E7 → E8 → E9 → E10 → E11 → E12. O E13 anda em paralelo, quando houver acesso à estação corporativa.
 
