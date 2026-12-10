@@ -127,18 +127,7 @@ Steps Gera Linhas Robot Validas
     M3270    kw    Page Should Contain String    MENU PRINCIPAL
     ${r}=    M3270    steps
     Deve Passar    ${r}
-    ${suite}=    Catenate    SEPARATOR=\n
-    ...    *** Settings ***
-    ...    Library${SPACE * 4}Mainframe3270${SPACE * 4}visible=\${False}
-    ...    Suite Setup${SPACE * 4}Open Connection${SPACE * 4}${HOST_SIM}${SPACE * 4}port=${PORTA_SIM}
-    ...    Suite Teardown${SPACE * 4}Close All Connections
-    ...    *** Test Cases ***
-    ...    Gerado Pelo Steps
-    ...    ${r.stdout}
-    Create File    ${DIR_SESSAO}${/}gerado.robot    ${suite}
-    ${g}=    Run Process    ${PYTHON}    -m    robot    --outputdir    ${OUTPUT DIR}${/}gerado
-    ...    ${DIR_SESSAO}${/}gerado.robot    stderr=STDOUT
-    Should Be Equal As Integers    ${g.rc}    0    ${g.stdout}
+    Linhas Do Steps Devem Rodar Como Suite    ${r.stdout}
 
 Fields Lista Os Campos Do Login Com Posicao E Rotulo
     [Tags]    E8-H1
@@ -234,3 +223,128 @@ Keywords Inclui Resource Importado Na Sessao
     Deve Passar    ${r}
     ${r}=    M3270    keywords    login
     Should Match Regexp    ${r.stdout}    (?m)^Fazer Login +usuario.*senha.*login
+
+Fill Por Ref Escreve No Campo E Grava Write Bare In Position
+    [Tags]    E9-H1
+    Iniciar Sessao
+    ${r}=    M3270    fill    c1    TESTE01
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    10 |${SPACE * 9}USUARIO:  TESTE01
+    ${r}=    M3270    steps
+    Should Contain    ${r.stdout}    ${SPACE * 4}Write Bare In Position${SPACE * 4}TESTE01${SPACE * 4}10${SPACE * 4}20
+
+Fill Por Linha E Coluna Escreve No Campo
+    [Tags]    E9-H1
+    Iniciar Sessao
+    ${r}=    M3270    fill    10,20    TESTE01
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    10 |${SPACE * 9}USUARIO:  TESTE01
+
+Fill Em Ref Inexistente Falha Sem Executar
+    [Tags]    E9-H1
+    Iniciar Sessao
+    ${r}=    M3270    fill    c9    X
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    c9
+    ${r}=    M3270    steps
+    Should Be Empty    ${r.stdout}
+
+Fill Em Posicao Protegida Falha Sem Executar
+    [Tags]    E9-H1
+    Iniciar Sessao
+    ${r}=    M3270    fill    10,10    X
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    fora de campo de entrada
+    ${r}=    M3270    steps
+    Should Be Empty    ${r.stdout}
+
+Fill Com Valor Maior Que O Campo Falha Sem Executar
+    [Tags]    E9-H1
+    Iniciar Sessao
+    ${r}=    M3270    fill    c1    ABCDEFGHIJ
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    maior que o campo
+    ${r}=    M3270    steps
+    Should Be Empty    ${r.stdout}
+
+Fill Com Variavel Nao Definida Falha E Mantem Sessao
+    [Tags]    E9-H1
+    Iniciar Sessao
+    ${r}=    M3270    fill    c2    \%{VARIAVEL_QUE_NAO_EXISTE}
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    VARIAVEL_QUE_NAO_EXISTE
+    ${r}=    M3270    screen
+    Deve Passar    ${r}
+
+Press Enter Envia E Sincroniza Com Tela Lenta
+    [Tags]    E9-H2
+    Iniciar Sessao
+    Ir Para Opcao    3
+    ${r}=    M3270    press    enter
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    PROCESSAMENTO CONCLUIDO
+
+Press PF8 Grava Send PF E Wait Field Detected
+    [Tags]    E9-H2
+    Iniciar Sessao
+    Ir Para Opcao    4
+    ${r}=    M3270    press    pf8
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    PAGINA 2/3
+    ${r}=    M3270    steps
+    Should Contain    ${r.stdout}    ${SPACE * 4}Send PF${SPACE * 4}8\n${SPACE * 4}Wait Field Detected
+
+Press Com Tecla Desconhecida Falha Listando As Validas
+    [Tags]    E9-H2
+    Iniciar Sessao
+    ${r}=    M3270    press    pf99
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    enter, clear, pf1
+    ${r}=    M3270    steps
+    Should Be Empty    ${r.stdout}
+
+Steps De Fill E Press Rodam Como Suite
+    [Tags]    E9-H2
+    Iniciar Sessao
+    M3270    fill    c1    ${USUARIO_SIM}
+    M3270    fill    c2    ${SENHA_SIM}
+    M3270    press    enter
+    M3270    kw    Page Should Contain String    MENU PRINCIPAL
+    ${r}=    M3270    steps
+    Linhas Do Steps Devem Rodar Como Suite    ${r.stdout}
+
+Kw Executa Keyword De Resource Importado
+    [Tags]    E9-H3
+    Iniciar Sessao
+    ${login}=    Caminho Robot    suites/resources/telas/login.resource
+    ${r}=    M3270    kw    Import Resource    ${login}
+    Deve Passar    ${r}
+    ${r}=    M3270    kw    Fazer Login    ${USUARIO_SIM}    ${SENHA_SIM}
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    MENU PRINCIPAL
+
+Steps Inclui Keyword De Negocio Como Foi Chamada
+    [Tags]    E9-H3
+    Iniciar Sessao
+    ${login}=    Caminho Robot    suites/resources/telas/login.resource
+    M3270    kw    Import Resource    ${login}
+    M3270    kw    Fazer Login    ${USUARIO_SIM}    ${SENHA_SIM}
+    ${r}=    M3270    steps
+    Should Contain    ${r.stdout}    ${SPACE * 4}Import Resource${SPACE * 4}${login}
+    Should Contain    ${r.stdout}    ${SPACE * 4}Fazer Login${SPACE * 4}${USUARIO_SIM}${SPACE * 4}${SENHA_SIM}
+
+*** Keywords ***
+Linhas Do Steps Devem Rodar Como Suite
+    [Arguments]    ${passos}
+    ${suite}=    Catenate    SEPARATOR=\n
+    ...    *** Settings ***
+    ...    Library${SPACE * 4}Mainframe3270${SPACE * 4}visible=\${False}
+    ...    Suite Setup${SPACE * 4}Open Connection${SPACE * 4}${HOST_SIM}${SPACE * 4}port=${PORTA_SIM}
+    ...    Suite Teardown${SPACE * 4}Close All Connections
+    ...    *** Test Cases ***
+    ...    Gerado Pelo Steps
+    ...    ${passos}
+    Create File    ${DIR_SESSAO}${/}gerado.robot    ${suite}
+    ${g}=    Run Process    ${PYTHON}    -m    robot    --outputdir    ${OUTPUT DIR}${/}gerado
+    ...    ${DIR_SESSAO}${/}gerado.robot    stderr=STDOUT
+    Should Be Equal As Integers    ${g.rc}    0    ${g.stdout}

@@ -7,6 +7,10 @@ Comandos:
   steps   imprime os passos bem-sucedidos como linhas .robot
   stop    encerra a sessão e informa o log.html da exploração
 
+Ações (digitam na tela; gravam keywords da Mainframe3270 no diário):
+  fill      escreve num campo, pela ref do fields ou por linha,coluna
+  press     tecla AID (enter, clear, pf1..pf24, pa1..pa3) e espera a resposta
+
 Leitura (somente leitura):
   fields    campos de entrada da tela, com ref, posição, atributos e rótulo
   status    host, conexão, passos no diário e ociosidade
@@ -142,7 +146,19 @@ def cmd_screen(a):
 
 
 def cmd_kw(a):
-    resposta = enviar({"cmd": "kw", "nome": a.nome, "args": a.args})
+    return responder(enviar({"cmd": "kw", "nome": a.nome, "args": a.args}))
+
+
+def cmd_fill(a):
+    return responder(enviar({"cmd": "fill", "alvo": a.alvo, "valor": a.valor}))
+
+
+def cmd_press(a):
+    return responder(enviar({"cmd": "press", "tecla": a.tecla}))
+
+
+def responder(resposta):
+    """PASS/FAIL + tela, para kw, fill e press."""
     if resposta is None:
         return sem_sessao()
     if resposta["status"] == "PASS":
@@ -249,6 +265,13 @@ def main(argv=None):
     p.add_argument("nome", help='nome da keyword, ex.: "Write Bare In Position"')
     p.add_argument("args", nargs=argparse.REMAINDER, help="argumentos da keyword (segredos como %%{VAR})")
     p.set_defaults(func=cmd_kw)
+    p = sub.add_parser("fill", help="escreve num campo (ref do fields ou linha,coluna)")
+    p.add_argument("alvo", help="ref do fields (c1) ou linha,coluna (10,20)")
+    p.add_argument("valor", help="texto a escrever (segredos como %%{VAR})")
+    p.set_defaults(func=cmd_fill)
+    p = sub.add_parser("press", help="tecla AID + espera a resposta (Wait Field Detected)")
+    p.add_argument("tecla", help="enter, clear, pf1..pf24, pa1..pa3")
+    p.set_defaults(func=cmd_press)
     sub.add_parser("steps", help="passos bem-sucedidos como linhas .robot").set_defaults(func=cmd_steps)
     sub.add_parser("stop", help="encerra a sessão").set_defaults(func=cmd_stop)
     sub.add_parser("fields", help="campos de entrada da tela (ref, posição, atributos, rótulo)"

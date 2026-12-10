@@ -6,6 +6,7 @@ Test Teardown     Parar Sessao Se Ativa
 
 *** Variables ***
 ${SEGREDO}        Segr3d0-De-Teste
+${SEGREDO_CURTO}    Sgr3d0x9    # cabe nas 8 posições do campo de senha
 
 *** Test Cases ***
 Steps Nunca Contem O Valor De Um Segredo
@@ -66,3 +67,17 @@ History Nunca Contem O Valor De Um Segredo
     ${r}=    M3270    history
     Should Contain    ${r.stdout}    \%{HML_SENHA}
     Should Not Contain    ${r.stdout}    ${SEGREDO}    Segredo vazou no history    values=False
+
+Fill Com Segredo Nao Vaza Valor
+    [Tags]    E9-H1
+    Iniciar Sessao    env:HML_SENHA=${SEGREDO_CURTO}
+    ${r}=    M3270    fill    c2    \%{HML_SENHA}
+    Deve Passar    ${r}
+    ${r}=    M3270    steps
+    Should Contain    ${r.stdout}    \%{HML_SENHA}
+    Should Not Contain    ${r.stdout}    ${SEGREDO_CURTO}    Segredo vazou no steps    values=False
+    ${r}=    M3270    history
+    Should Not Contain    ${r.stdout}    ${SEGREDO_CURTO}    Segredo vazou no history    values=False
+    M3270    stop
+    ${xml}=    Get File    ${DIR_SESSAO}${/}.m3270${/}resultados${/}output.xml
+    Should Not Contain    ${xml}    ${SEGREDO_CURTO}    Segredo vazou no output.xml    values=False

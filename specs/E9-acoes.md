@@ -1,6 +1,6 @@
 # E9: Ações por campo e tecla
 
-**Status:** Pendente · **Depende de:** E8 · **ADR:** [0011](../adrs/E9-acoes/0011-comandos-de-alto-nivel-gravam-keywords-da-mainframe3270.md)
+**Status:** Concluído · **Depende de:** E8 · **ADR:** [0011](../adrs/E9-acoes/0011-comandos-de-alto-nivel-gravam-keywords-da-mainframe3270.md)
 
 **Objetivo:** o equivalente ao `browser_type`, `browser_fill_form` e `browser_press_key`. O agente age pela ref do `fields` e por nome de tecla, e a CLI cuida da coordenada e da sincronização. O diário continua só com keywords da Mainframe3270.
 
@@ -15,18 +15,20 @@
 ---
 
 ### E9-H1: `fill`
-**Status:** Pendente
-Aceita ref (`c2`, da última leitura de campos) ou `linha,coluna`. Recusa ref inexistente, posição fora de campo de entrada e valor maior que o campo, com mensagem clara e **sem** executar nada. Argumentos repassados sem resolver.
+**Status:** Concluído
+Aceita ref (`c2`, resolvida na tela atual, com a mesma numeração do `fields`) ou `linha,coluna` (qualquer posição dentro de um campo de entrada). Recusa ref inexistente, posição fora de campo de entrada e valor maior que o campo, com mensagem clara e **sem** executar nada. Argumentos repassados sem resolver.
 
 **Critérios de aceite:**
 - `tests/cli.robot` › Fill Por Ref Escreve No Campo E Grava Write Bare In Position
 - `tests/cli.robot` › Fill Por Linha E Coluna Escreve No Campo
 - `tests/cli.robot` › Fill Em Ref Inexistente Falha Sem Executar
+- `tests/cli.robot` › Fill Em Posicao Protegida Falha Sem Executar
 - `tests/cli.robot` › Fill Com Valor Maior Que O Campo Falha Sem Executar
+- `tests/cli.robot` › Fill Com Variavel Nao Definida Falha E Mantem Sessao *(bug achado na revisão: derrubava a sessão)*
 - `tests/seguranca.robot` › Fill Com Segredo Nao Vaza Valor *(steps, history e output.xml)*
 
 ### E9-H2: `press`
-**Status:** Pendente
+**Status:** Concluído
 Teclas: `enter`, `pf1`–`pf24`, `pa1`–`pa3`, `clear`. Depois da AID, `Wait Field Detected` (regra 5 das instruções, agora automática). Grava as duas keywords no diário. Devolve PASS/FAIL e a tela, como o `kw`.
 
 **Critérios de aceite:**
@@ -36,7 +38,7 @@ Teclas: `enter`, `pf1`–`pf24`, `pa1`–`pa3`, `clear`. Depois da AID, `Wait Fi
 - `tests/cli.robot` › Steps De Fill E Press Rodam Como Suite *(colar num teste e rodar → PASS)*
 
 ### E9-H3: Keywords de negócio na sessão
-**Status:** Pendente
+**Status:** Concluído
 O agente reaproveita os `.resource` das telas durante a exploração: `m3270 kw 'Import Resource' '${CURDIR}/...'` ou `m3270 start --resource <arquivo>` (repetível). Depois, `kw 'Fazer Login' ...` funciona e entra no diário. Se `Import Resource` via `kw` bastar, a opção `--resource` não é implementada (YAGNI) e a história fecha só com teste e documentação.
 
 **Critérios de aceite:**
@@ -44,6 +46,12 @@ O agente reaproveita os `.resource` das telas durante a exploração: `m3270 kw 
 - `tests/cli.robot` › Steps Inclui Keyword De Negocio Como Foi Chamada
 
 ---
+
+## Notas de implementação
+
+- `Import Resource` via `kw` bastou para o E9-H3: os dois casos passaram antes de qualquer código novo. A opção `start --resource` **não** foi criada (YAGNI).
+- O `fill` resolve o valor só para medir o tamanho (`replace_variables`, sem log) e passa à keyword o valor **sem resolver**. Prova de falha feita: passar o valor resolvido faz `Fill Com Segredo Nao Vaza Valor` falhar.
+- Recusas do `fill` e do `press` (ref inexistente, posição protegida, valor grande, tecla desconhecida) entram no `history` como FAIL e não executam nada.
 
 ## Backlog futuro
 - `fill` com vários campos de uma vez (`fill c1=... c2=...`), se o uso mostrar que vale.

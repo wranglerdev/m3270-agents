@@ -37,7 +37,11 @@ class SessaoViva:
                 with conexao:
                     pedido = conexao.recv()
                     self.anterior, self.ultimo = self.ultimo, time.time()
-                    conexao.send(self._tratar(pedido))
+                    try:
+                        resposta = self._tratar(pedido)
+                    except Exception as erro:  # um comando com defeito não derruba a sessão
+                        resposta = {"status": "FAIL", "mensagem": "Erro interno: %s" % erro}
+                    conexao.send(resposta)
                 if pedido.get("cmd") == "stop":
                     return
 
@@ -56,6 +60,10 @@ class SessaoViva:
             return dict(status="PASS", **self._tela())
         if cmd == "steps":
             return {"status": "PASS", "passos": self.diario}
+        if cmd == "fill":
+            return self._fill(pedido["alvo"], pedido["valor"])
+        if cmd == "press":
+            return self._press(pedido["tecla"])
         if cmd == "fields":
             return self._fields()
         if cmd == "status":
@@ -90,6 +98,36 @@ class SessaoViva:
 
     def _kw(self, nome, args):
         resposta = self._rodar(nome, args)
+        resposta.update(self._tela())
+        return resposta
+
+    def _fill(self, alvo, valor):
+        """Resolve ref ou linha,coluna na tela atual e grava Write Bare In Position (ADR-0011)."""
+        try:
+            linha, coluna, livre = _posicao(alvo, ler_campos())
+            # Resolvido só para medir: o valor não é logado nem devolvido.
+            if len(BuiltIn().replace_variables(valor)) > livre:
+                raise ValueError("Valor maior que o campo em %s (%d posições livres)." % (alvo, livre))
+        except Exception as erro:  # inclui variável não definida: a sessão não pode cair
+            resposta = {"status": "FAIL", "mensagem": _mascarar(str(erro), [valor])}
+            self._registrar("fill", [alvo, valor], resposta)
+        else:
+            resposta = self._rodar("Write Bare In Position", [valor, str(linha), str(coluna)])
+        resposta.update(self._tela())
+        return resposta
+
+    def _press(self, tecla):
+        """Tecla AID + Wait Field Detected, gravadas no diário como keywords (ADR-0011)."""
+        passos = _passos_da_tecla(tecla.lower())
+        if passos is None:
+            resposta = {"status": "FAIL", "mensagem": "Tecla desconhecida: %s. Válidas: %s." % (
+                tecla, ", ".join(TECLAS))}
+            self._registrar("press", [tecla], resposta)
+        else:
+            for passo in passos + [["Wait Field Detected"]]:
+                resposta = self._rodar(passo[0], passo[1:])
+                if resposta["status"] != "PASS":
+                    break
         resposta.update(self._tela())
         return resposta
 
@@ -128,6 +166,40 @@ class SessaoViva:
             lista += [(kw.name, ", ".join(str(a) for a in kw.args), doc.name) for kw in doc.keywords
                       if filtro.lower() in kw.name.lower()]
         return {"status": "PASS", "keywords": lista}
+
+
+TECLAS = ["enter", "clear", "pf1..pf24", "pa1..pa3"]
+
+
+def _passos_da_tecla(tecla):
+    if tecla == "enter":
+        return [["Send Enter"]]
+    if tecla == "clear":
+        return [["Execute Command", "Clear"]]
+    numero = re.match(r"(pf|pa)(\d+)$", tecla)
+    if numero and numero.group(1) == "pf" and 1 <= int(numero.group(2)) <= 24:
+        return [["Send PF", numero.group(2)]]
+    if numero and numero.group(1) == "pa" and 1 <= int(numero.group(2)) <= 3:
+        return [["Execute Command", "PA(%s)" % numero.group(2)]]
+    return None
+
+
+def _posicao(alvo, campos):
+    """ref (c1) ou "linha,coluna" → (linha, coluna, posições livres até o fim do campo)."""
+    if re.match(r"c\d+$", alvo):
+        for c in campos:
+            if c["ref"] == alvo:
+                return c["linha"], c["coluna"], c["tamanho"]
+        raise ValueError("Campo %s não existe nesta tela. Rode 'm3270 fields'." % alvo)
+    posicao = re.match(r"(\d+),(\d+)$", alvo)
+    if not posicao:
+        raise ValueError("Alvo inválido: %s. Use uma ref (c1) ou linha,coluna (10,20)." % alvo)
+    linha, coluna = int(posicao.group(1)), int(posicao.group(2))
+    for c in campos:
+        deslocamento = (linha - c["linha"]) * 80 + coluna - c["coluna"]
+        if 0 <= deslocamento < c["tamanho"]:
+            return linha, coluna, c["tamanho"] - deslocamento
+    raise ValueError("Posição %s está fora de campo de entrada. Rode 'm3270 fields'." % alvo)
 
 
 def _normalizar(nome):
