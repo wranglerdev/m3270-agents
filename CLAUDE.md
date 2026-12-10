@@ -59,10 +59,11 @@ O desenvolvimento **deste repositório** acontece com o mínimo possível de rev
 
 ```
 m3270-agents/
-├─ m3270.py                       # CLI: start | screen | kw | steps | stop          (E3)
+├─ m3270.py                       # CLI: sessão, ver, agir, gerar, diagnosticar     (E3, E8–E11)
+├─ m3270_formato.py               # só formata: tela com régua, células .robot, suíte gerada, resultado
 ├─ sessao/
 │  ├─ sessao.robot                # sessão Robot viva que executa os comandos         (E3)
-│  └─ SessaoViva.py               # escuta o named pipe, BuiltIn.run_keyword, diário  (E3)
+│  └─ SessaoViva.py               # named pipe, run_keyword, diário, fields/fill/press (E3, E8, E9)
 ├─ simulador/
 │  ├─ __main__.py                 # python -m simulador [--port 3270]                 (E1)
 │  ├─ host3270.py                 # protocolo TN3270 mínimo (Telnet + 3270 datastream)(E1)
@@ -72,7 +73,7 @@ m3270-agents/
 │  └─ resources/telas/*.resource  # uma por tela: coordenadas + keywords de negócio
 ├─ tests/                         # suíte do PRÓPRIO projeto, em Robot
 │  ├─ __init__.robot              # sobe/derruba o simulador (porta 3271) e põe tools/wc3270 no PATH
-│  ├─ simulador.robot  cli.robot  seguranca.robot  exemplo.robot  copilot.robot  documentacao.robot
+│  ├─ simulador.robot  cli.robot  seguranca.robot  exemplo.robot  copilot.robot  copilot_ferramentas.robot  documentacao.robot
 │  └─ resources/                  # comum.resource, cli.resource e helpers Python de teste
 ├─ .github/                       # instruções, agente e skill do Copilot             (E4)
 │  └─ workflows/docs.yml          # CI: gera a referência e o site                    (E5)
@@ -84,7 +85,7 @@ m3270-agents/
 └─ requirements.txt               # versões fixas
 ```
 
-Responsabilidades fixas: `host3270.py` só fala protocolo; `app.py` só tem telas e regras; `m3270.py` só formata e repassa; a lógica de execução fica em `SessaoViva.py`. Se um arquivo Python nosso passar de ~200 linhas, reavalie o que entrou sem história.
+Responsabilidades fixas: `host3270.py` só fala protocolo; `app.py` só tem telas e regras; `m3270.py` repassa e `m3270_formato.py` formata; a lógica de execução fica em `SessaoViva.py`. A lista de subcomandos vem de `m3270.subcomandos()` (docs e testes usam a mesma fonte). Se um arquivo Python nosso passar de ~200 linhas, reavalie o que entrou sem história.
 
 ## Comandos
 

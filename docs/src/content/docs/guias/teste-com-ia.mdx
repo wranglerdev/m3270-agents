@@ -51,23 +51,23 @@ Esperado: aparece o titular MARIA DA SILVA TESTE. Ambiente: simulador. Somente l
 3. **Login.** Ele digita as referências, nunca os valores:
 
    ```powershell
-   .venv\Scripts\python m3270.py kw 'Write Bare In Position' '%{HML_USUARIO}' 10 20
-   .venv\Scripts\python m3270.py kw 'Write Bare In Position' '%{HML_SENHA}' 11 20
-   .venv\Scripts\python m3270.py kw 'Send Enter'
+   .venv\Scripts\python m3270.py fields
+   .venv\Scripts\python m3270.py fill c1 '%{HML_USUARIO}'
+   .venv\Scripts\python m3270.py fill c2 '%{HML_SENHA}'
+   .venv\Scripts\python m3270.py press enter
    ```
 
-4. **Exploração.** Um comando por vez, sempre explicado antes. Depois de cada tecla, ele lê a tela com a régua para tirar as coordenadas:
+4. **Exploração.** Um comando por vez, sempre explicado antes. Em cada tela nova, ele lista os campos em vez de adivinhar coordenadas:
 
    ```text
-      |         1         2         3
-      |123456789012345678901234567890
-    8 |         AGENCIA:
-    9 |         CONTA..:
+   ref  linha col  tam  atributos            rótulo         conteúdo
+   c1   8     20   4    numerico             AGENCIA:
+   c2   9     20   7    numerico             CONTA..:
    ```
 
 5. **Asserção na sessão.** Antes de escrever o teste, ele valida o esperado ao vivo: `m3270 kw 'Page Should Contain String' 'MARIA DA SILVA TESTE'`.
 
-6. **Suíte.** Com `m3270 steps`, ele escreve `suites/consulta_conta_valida.robot` e reaproveita `login.resource`, `menu.resource` e `consulta.resource`. **Você revisa o diff.**
+6. **Suíte.** Com `m3270 steps --suite`, ele parte de uma suíte executável, escreve `suites/consulta_conta_valida.robot` e reaproveita `login.resource`, `menu.resource` e `consulta.resource`. **Você revisa o diff.**
 
 7. **Execução e prova de falha.** Ele roda a suíte (PASS) e roda de novo com o esperado trocado (FAIL). Uma asserção que não falha não protege nada.
 

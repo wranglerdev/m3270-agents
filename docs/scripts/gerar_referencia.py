@@ -9,7 +9,8 @@ import subprocess
 import sys
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SUBCOMANDOS = ["start", "screen", "kw", "steps", "stop"]
+sys.path.insert(0, RAIZ)
+import m3270  # noqa: E402  (só stdlib; a lista de subcomandos vem do parser)
 
 
 def ajuda(*args):
@@ -24,7 +25,7 @@ def main(saida):
     subprocess.run([sys.executable, "-m", "robot.libdoc", "--specdocformat", "HTML", "Mainframe3270",
                     os.path.join(saida, "mainframe3270.json")], check=True)
     cli = {"m3270": ajuda()}
-    cli.update({cmd: ajuda(cmd) for cmd in SUBCOMANDOS})
+    cli.update({cmd: ajuda(cmd) for cmd in m3270.subcomandos()})
     with open(os.path.join(saida, "cli.json"), "w", encoding="utf-8") as f:
         json.dump(cli, f, ensure_ascii=False, indent=2)
 

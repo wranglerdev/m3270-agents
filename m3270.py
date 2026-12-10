@@ -1,24 +1,25 @@
-"""m3270: explora telas 3270 pelo terminal, numa sessão Robot viva (ADR-0006, ADR-0007).
+"""m3270: ferramentas para um agente explorar telas 3270 pelo terminal, numa sessão Robot viva
+(ADR-0006, ADR-0007). Equivalente, para o mainframe, ao Playwright MCP para o navegador.
 
-Comandos:
-  start   sobe a sessão (Robot + Mainframe3270) e conecta ao host
-  screen  mostra a tela atual com régua e cursor
-  kw      executa uma keyword do Robot na sessão (ex.: kw "Send Enter")
-  steps   imprime os passos bem-sucedidos como linhas .robot
-  stop    encerra a sessão e informa o log.html da exploração
+Sessão:
+  start      sobe a sessão (Robot + Mainframe3270) e conecta ao host
+  stop       encerra a sessão e informa o log.html da exploração
+  status     host, conexão, passos no diário e ociosidade
 
-Diagnóstico (não precisa de sessão):
-  resultado resume um output.xml: falhas, keyword que falhou e tela na falha
+Ver (somente leitura):
+  screen     tela atual com régua e cursor
+  fields     campos de entrada da tela, com ref, posição, atributos e rótulo
+  history    comandos da sessão, inclusive os que falharam
+  keywords   keywords disponíveis na sessão, com argumentos
 
-Ações (digitam na tela; gravam keywords da Mainframe3270 no diário):
-  fill      escreve num campo, pela ref do fields ou por linha,coluna
-  press     tecla AID (enter, clear, pf1..pf24, pa1..pa3) e espera a resposta
+Agir (digitam na tela; gravam keywords da Mainframe3270 no diário):
+  kw         executa uma keyword do Robot na sessão (ex.: kw "Send Enter")
+  fill       escreve num campo, pela ref do fields ou por linha,coluna
+  press      tecla AID (enter, clear, pf1..pf24, pa1..pa3) e espera a resposta
 
-Leitura (somente leitura):
-  fields    campos de entrada da tela, com ref, posição, atributos e rótulo
-  status    host, conexão, passos no diário e ociosidade
-  history   comandos da sessão, inclusive os que falharam
-  keywords  keywords disponíveis na sessão, com argumentos
+Gerar e diagnosticar:
+  steps      passos bem-sucedidos como linhas .robot (--suite: suíte executável)
+  resultado  resume um output.xml: falhas, keyword que falhou e tela (não precisa de sessão)
 
 Segredos: use '%{VAR}' (aspas simples no PowerShell). O valor nunca aparece no steps nem no log.
 """
@@ -248,9 +249,7 @@ def cmd_stop(a):
     return 0
 
 
-def main(argv=None):
-    if not sys.stdout.isatty():
-        sys.stdout.reconfigure(encoding="utf-8")
+def criar_parser():
     parser = argparse.ArgumentParser(prog="m3270", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -265,7 +264,17 @@ def main(argv=None):
                    help='argumentos repassados ao wc3270/ws3270, entre aspas '
                         '(ex.: "-codepage cp275"); separados por espaço')
     p.set_defaults(func=cmd_start)
+    sub.add_parser("stop", help="encerra a sessão").set_defaults(func=cmd_stop)
+    sub.add_parser("status", help="estado da sessão").set_defaults(func=cmd_status)
     sub.add_parser("screen", help="mostra a tela atual com régua e cursor").set_defaults(func=cmd_screen)
+    sub.add_parser("fields", help="campos de entrada da tela (ref, posição, atributos, rótulo)"
+                   ).set_defaults(func=cmd_fields)
+    p = sub.add_parser("history", help="comandos da sessão, inclusive os que falharam")
+    p.add_argument("-n", type=int, default=0, help="só os últimos N")
+    p.set_defaults(func=cmd_history)
+    p = sub.add_parser("keywords", help="keywords disponíveis na sessão, com argumentos")
+    p.add_argument("filtro", nargs="?", default="", help="só as que contêm este texto")
+    p.set_defaults(func=cmd_keywords)
     p = sub.add_parser("kw", help="executa uma keyword do Robot na sessão")
     p.add_argument("nome", help='nome da keyword, ex.: "Write Bare In Position"')
     p.add_argument("args", nargs=argparse.REMAINDER, help="argumentos da keyword (segredos como %%{VAR})")
@@ -283,21 +292,23 @@ def main(argv=None):
     p.add_argument("--suite", metavar="NOME", help="imprime uma suíte .robot executável com um "
                    "caso NOME (tag altera-dados se houve PF em tela de efetivação)")
     p.set_defaults(func=cmd_steps)
-    sub.add_parser("stop", help="encerra a sessão").set_defaults(func=cmd_stop)
-    sub.add_parser("fields", help="campos de entrada da tela (ref, posição, atributos, rótulo)"
-                   ).set_defaults(func=cmd_fields)
-    sub.add_parser("status", help="estado da sessão").set_defaults(func=cmd_status)
-    p = sub.add_parser("history", help="comandos da sessão, inclusive os que falharam")
-    p.add_argument("-n", type=int, default=0, help="só os últimos N")
-    p.set_defaults(func=cmd_history)
     p = sub.add_parser("resultado", help="resume um output.xml: falhas, keyword e tela na falha")
     p.add_argument("output", nargs="?", default=os.path.join("results", "output.xml"),
                    help="caminho do output.xml (padrão: results/output.xml)")
     p.set_defaults(func=cmd_resultado)
-    p = sub.add_parser("keywords", help="keywords disponíveis na sessão, com argumentos")
-    p.add_argument("filtro", nargs="?", default="", help="só as que contêm este texto")
-    p.set_defaults(func=cmd_keywords)
-    a = parser.parse_args(argv)
+    return parser
+
+
+def subcomandos():
+    """Nomes dos subcomandos, na ordem do help (fonte única para docs e testes)."""
+    acao = next(a for a in criar_parser()._actions if isinstance(a, argparse._SubParsersAction))
+    return list(acao.choices)
+
+
+def main(argv=None):
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
+    a = criar_parser().parse_args(argv)
     return a.func(a)
 
 

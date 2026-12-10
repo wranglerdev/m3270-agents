@@ -23,8 +23,8 @@ Cada decisão de arquitetura vira um ADR curto, guardado na pasta do épico que 
 | [0008](E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md) | Supervisão via aprovação de comandos e customizações padrão do Copilot | E4 | Proposto |
 | [0009](E5-documentacao/0009-docs-astro-starlight-gerada-em-ci.md) | Documentação em Astro Starlight, gerada em CI | E5 | Aceito |
 | [0010](E4-copilot/0010-skill-no-lugar-de-prompt-file.md) | Skill `novo-teste` no lugar do prompt file | E4 | Aceito |
-| [0011](E9-acoes/0011-comandos-de-alto-nivel-gravam-keywords-da-mainframe3270.md) | Comandos de alto nível da CLI gravam keywords da Mainframe3270 | E9 | Proposto |
-| [0012](E8-leitura/0012-campos-via-readbuffer-da-conexao-da-mainframe3270.md) | Campos da tela via `ReadBuffer` da conexão da Mainframe3270 | E8 | Proposto |
+| [0011](E9-acoes/0011-comandos-de-alto-nivel-gravam-keywords-da-mainframe3270.md) | Comandos de alto nível da CLI gravam keywords da Mainframe3270 | E9 | Aceito |
+| [0012](E8-leitura/0012-campos-via-readbuffer-da-conexao-da-mainframe3270.md) | Campos da tela via `ReadBuffer` da conexão da Mainframe3270 | E8 | Proposto (falta o host real, E0-H5) |
 | [0013](E10-geracao/0013-sem-gravacao-de-navegacao-manual.md) | Sem gravação da navegação manual no wc3270 | E10 | Rejeitado |
 
 ## Template

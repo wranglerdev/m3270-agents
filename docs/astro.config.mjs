@@ -66,6 +66,7 @@ export default defineConfig({
 				{
 					label: 'Conceitos',
 					items: [
+						{ label: 'Ferramentas do agente', slug: 'ferramentas' },
 						{ label: 'Fluxo do agente', slug: 'fluxo-do-agente' },
 						{ label: 'Simulador', slug: 'simulador' },
 						{ label: 'Segurança', slug: 'seguranca' },

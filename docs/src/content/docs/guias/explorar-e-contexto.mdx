@@ -10,6 +10,9 @@ O protocolo 3270 não dá nome aos campos: só há posições, atributos e texto
 ## Técnicas de exploração
 
 <CardGrid>
+	<Card title="Liste os campos" icon="list-format">
+		`m3270 fields` mostra cada campo de entrada com uma ref (`c1`, `c2`...), posição, tamanho, atributos (`oculto`, `numerico`, `intenso`, `modificado`) e o rótulo à esquerda. Com a ref, `m3270 fill c2 ...` escreve sem você calcular coordenada.
+	</Card>
 	<Card title="Leia a régua" icon="magnifier">
 		`m3270 screen` numera linhas e colunas. Um rótulo em `10 |         USUARIO:` começa na coluna 10. O campo costuma começar duas colunas depois do rótulo, porque o byte de atributo ocupa uma posição.
 	</Card>
@@ -28,12 +31,16 @@ O protocolo 3270 não dá nome aos campos: só há posições, atributos e texto
 
 | Quero... | Comando |
 |---|---|
-| Mapear os campos de entrada | `kw 'Move Next Field'` várias vezes, olhando o `Cursor:` |
+| Mapear os campos de entrada | `fields` |
+| Escrever num campo | `fill c1 'TEXTO'` ou `fill 9,20 'TEXTO'` |
+| Apertar uma tecla e esperar a resposta | `press enter`, `press pf8` |
+| Lembrar o nome e os argumentos de uma keyword | `keywords 'wait'` |
+| Ver por que um passo falhou | `history -n 5` |
 | Saber se um texto está na tela | `kw 'Page Should Contain String' 'TEXTO'` |
 | Ler a mensagem de retorno | `kw Read 24 2 78` (ajuste a linha da sua aplicação) |
 | Validar um formato variável (data, número) | `kw 'Page Should Match Regex' '\\d{2}/\\d{2}/\\d{4}'` |
 | Limpar um campo antes de digitar | `kw 'Move Cursor To' 9 20` e depois `kw 'Delete Field'` |
-| Voltar uma tela | `kw 'Send PF' 3` (confira a convenção da sua aplicação) |
+| Voltar uma tela | `press pf3` (confira a convenção da sua aplicação) |
 | Destravar o teclado depois de erro | `kw 'Execute Command' Reset` |
 
 <Aside type="note" title="Barra invertida dobrada">
@@ -63,7 +70,7 @@ No chat do Copilot, use `#file` para anexar o que o agente deve reaproveitar:
 #file:suites/resources/telas/menu.resource. A tela nova é a de extrato.
 ```
 
-Para mostrar uma tela que você navegou à mão, rode `m3270 screen` e use `#terminalLastCommand` no chat. Ou copie a saída e cole entre crases.
+Para mostrar uma tela que você navegou à mão, rode `m3270 screen` (ou `m3270 fields`) e use `#terminalLastCommand` no chat. Ou copie a saída e cole entre crases.
 
 ### No repositório (contexto permanente)
 

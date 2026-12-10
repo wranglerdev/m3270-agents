@@ -9,7 +9,7 @@ Modelo: `suites/consulta_conta.robot` e `suites/resources/`.
 - `suites/<cenario>.robot`: só keywords de negócio em português (`Fazer Login`, `Consultar Conta`). **Nenhuma coordenada** no arquivo da suíte.
 - `suites/resources/telas/<tela>.resource`: uma por tela, com as coordenadas e as keywords daquela tela. Importa `../ambiente.resource` (que importa a Mainframe3270 **uma vez**). Nunca importe `Mainframe3270` direto num `.resource` de tela.
 - `suites/resources/ambiente.resource`: conexão (`Abrir Sessao`/`Fechar Sessao`), host e porta por variável.
-- `Suite Setup    Abrir Sessao` e `Suite Teardown    Fechar Sessao`.
+- `Suite Setup    Abrir Sessao`, `Suite Teardown    Fechar Sessao` e `Test Teardown    Registrar Tela Se Falhou` (loga a tela em texto na falha; o `m3270 resultado` mostra).
 
 ## Caso de teste
 - `[Documentation]` com o objetivo e o resultado esperado ("Dado..., ao..., então...").

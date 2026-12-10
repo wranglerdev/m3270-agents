@@ -48,8 +48,11 @@ Tudo no PowerShell, na raiz do repositório, sem precisar de admin. Leva uns 10 
    ```powershell
    .venv\Scripts\python m3270.py start --visible
    .venv\Scripts\python m3270.py screen
-   .venv\Scripts\python m3270.py kw 'Write Bare In Position' '%{HML_USUARIO}' 10 20
-   .venv\Scripts\python m3270.py steps
+   .venv\Scripts\python m3270.py fields
+   .venv\Scripts\python m3270.py fill c1 '%{HML_USUARIO}'
+   .venv\Scripts\python m3270.py fill c2 '%{HML_SENHA}'
+   .venv\Scripts\python m3270.py press enter
+   .venv\Scripts\python m3270.py steps --suite 'Login Leva Ao Menu'
    .venv\Scripts\python m3270.py stop
    ```
 

@@ -1,6 +1,6 @@
 # 0011: Comandos de alto nível da CLI gravam keywords da Mainframe3270
 
-**Status:** Proposto · **Data:** 2026-12-09 · **Épico:** E9
+**Status:** Aceito · **Data:** 2026-12-09 (aceito em 2026-12-10, com o E9 implementado e testado) · **Épico:** E9
 
 ## Contexto
 O incremento 2 aproxima a CLI do Playwright MCP: o agente age por ref de campo (`fill c2 ...`) e por nome de tecla (`press pf8`), em vez de `kw` com coordenada e nome de keyword decorado. O CLAUDE.md proíbe wrapper ou keyword que só renomeia outra, e a suíte final precisa continuar sendo Robot + Mainframe3270 puro.

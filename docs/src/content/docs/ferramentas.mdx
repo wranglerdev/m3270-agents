@@ -1,0 +1,88 @@
+---
+title: Ferramentas do agente
+description: Os subcomandos da CLI m3270, o que cada um faz e como se comparam ao Playwright MCP.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+O `m3270` é, para o mainframe 3270, o que o **Playwright MCP** é para o navegador: um conjunto de ferramentas para o agente **ver** a tela, **agir** nela e **transformar** o que deu certo em teste. A diferença é a interface: como o banco não permite MCP, cada ferramenta é um subcomando da CLI, chamado pelo terminal do VS Code, e cada chamada passa pela sua aprovação.
+
+Por baixo, tudo é Robot Framework + Mainframe3270. Os comandos que agem na tela gravam no diário **keywords da Mainframe3270**, então a suíte gerada roda sem o `m3270`.
+
+## Os comandos
+
+| Grupo | Comando | O que faz | Digita na tela? |
+|---|---|---|---|
+| Sessão | `start` | Sobe a sessão e conecta ao host. | Não |
+| | `stop` | Encerra a sessão e gera o `log.html` da exploração. | Não |
+| | `status` | Host, conexão, passos no diário e quando a sessão encerra sozinha. | Não |
+| Ver | `screen` | Tela com régua de colunas, número das linhas e cursor. | Não |
+| | `fields` | Campos de entrada: ref (`c1`, `c2`...), linha, coluna, tamanho, atributos e rótulo. | Não |
+| | `history` | Todos os comandos da sessão, inclusive os que falharam, com a mensagem. | Não |
+| | `keywords` | Keywords disponíveis na sessão e os argumentos de cada uma. | Não |
+| Agir | `fill` | Escreve num campo pela ref ou por `linha,coluna`. Recusa campo protegido e valor que não cabe. | **Sim** |
+| | `press` | Aperta `enter`, `clear`, `pf1`..`pf24` ou `pa1`..`pa3` e espera a resposta. | **Sim** |
+| | `kw` | Executa qualquer keyword da Mainframe3270 ou do BuiltIn. | **Sim** |
+| Gerar | `steps` | Passos que deram PASS, como linhas `.robot`. `--suite` gera uma suíte executável. | Não |
+| Diagnosticar | `resultado` | Resume um `output.xml`: falhas, keyword que falhou e a tela daquele momento. | Não |
+
+A referência completa, gerada do `--help`, está em [CLI m3270](../referencia/cli/).
+
+## Comparação com o Playwright MCP
+
+| Playwright MCP | m3270 |
+|---|---|
+| `browser_navigate` / `browser_close` | `start` / `stop` |
+| `browser_snapshot` (árvore com refs) | `fields` (+ `screen` para a tela inteira) |
+| `browser_type` / `browser_fill_form` | `fill c2 '%{HML_SENHA}'` |
+| `browser_press_key` | `press pf8` |
+| `browser_wait_for` | `kw 'Wait Until String' 'TEXTO'` |
+| `browser_console_messages` | `history` |
+| lista de ferramentas | `keywords [filtro]` |
+| `browser_generate_test` | `steps --suite 'Nome Do Caso'` |
+| abas | `kw 'Open Connection' ... alias=b` + `kw 'Switch Connection' b` |
+| gravação da navegação manual | não há: sem trace do emulador, a tecla apertada não é observável ([ADR-0013](https://github.com/wranglerdev/m3270-agents/blob/main/adrs/E10-geracao/0013-sem-gravacao-de-navegacao-manual.md)) |
+
+## Um exemplo de ponta a ponta
+
+```powershell
+.venv\Scripts\python m3270.py start --visible
+.venv\Scripts\python m3270.py fields
+```
+
+```text
+ref  linha col  tam  atributos            rótulo         conteúdo
+c1   10    20   8                         USUARIO:
+c2   11    20   8    oculto               SENHA..:       (oculto)
+```
+
+```powershell
+.venv\Scripts\python m3270.py fill c1 '%{HML_USUARIO}'
+.venv\Scripts\python m3270.py fill c2 '%{HML_SENHA}'
+.venv\Scripts\python m3270.py press enter
+.venv\Scripts\python m3270.py kw 'Page Should Contain String' 'MENU PRINCIPAL'
+.venv\Scripts\python m3270.py steps --suite 'Login Leva Ao Menu'
+```
+
+O `steps --suite` imprime uma suíte com a conexão, a tag (`somente-leitura`, ou `altera-dados` se houve `PF` numa tela de efetivação) e os passos:
+
+```robotframework
+*** Test Cases ***
+Login Leva Ao Menu
+    [Tags]    somente-leitura
+    Write Bare In Position    %{HML_USUARIO}    10    20
+    Write Bare In Position    %{HML_SENHA}    11    20
+    Send Enter
+    Wait Field Detected
+    Page Should Contain String    MENU PRINCIPAL
+```
+
+O agente então refatora para as convenções: coordenadas nos `.resource` das telas e o esperado numa variável.
+
+<Aside type="caution" title="O que liberar automaticamente">
+Se quiser menos cliques de aprovação, libere em `chat.tools.terminal.autoApprove` só os comandos de leitura: `screen`, `fields`, `status`, `history`, `keywords`, `steps` e `resultado`. Nunca libere `kw`, `fill`, `press` nem `robot`: são eles que digitam na tela e executam testes.
+</Aside>
+
+<Aside type="note" title="Segredos">
+`fields` mostra `(oculto)` no lugar do conteúdo de campo não exibível, mesmo quando a senha já foi digitada. `fill`, `history` e `steps` guardam `%{HML_SENHA}`, nunca o valor.
+</Aside>

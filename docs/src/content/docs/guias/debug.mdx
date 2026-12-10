@@ -24,16 +24,28 @@ import { Aside, FileTree } from '@astrojs/starlight/components';
 
 Rode a sessão com `--visible` e acompanhe na janela do `wc3270`. Numa suíte, use `--variable VISIVEL:True`. Ver a tela resolve metade dos problemas: campo errado, tela que não trocou, mensagem inesperada.
 
-### 2. Reproduza só o passo que falhou
-
-Não rode a suíte inteira para testar uma hipótese. Abra uma sessão, navegue até a tela e repita **só** o passo suspeito com `m3270 kw`:
+### 2. Comece pelo `resultado`
 
 ```powershell
-.venv\Scripts\python m3270.py kw 'Write Bare In Position' 0001 8 20
-.venv\Scripts\python m3270.py screen
+.venv\Scripts\python m3270.py resultado results\output.xml
 ```
 
-### 3. Rode um teste só, ou só os que falharam
+Mostra, para cada teste que falhou, a mensagem, a keyword (`Mensagem Deve Ser > Should Contain`) e a tela no momento da falha, com a régua. A tela só aparece se a suíte tiver `Test Teardown    Registrar Tela Se Falhou` (convenção das suítes; o `steps --suite` já gera). Para um passo da exploração, `m3270 history` mostra o que falhou e por quê.
+
+### 3. Reproduza só o passo que falhou
+
+Não rode a suíte inteira para testar uma hipótese. Abra uma sessão, importe os `.resource` da suíte, navegue até a tela com as keywords de negócio e repita **só** o passo suspeito:
+
+```powershell
+.venv\Scripts\python m3270.py kw 'Import Resource' 'C:/caminho/suites/resources/telas/login.resource'
+.venv\Scripts\python m3270.py kw 'Fazer Login' '%{HML_USUARIO}' '%{HML_SENHA}'
+.venv\Scripts\python m3270.py fields
+.venv\Scripts\python m3270.py fill 8,20 0001
+```
+
+A skill `/corrigir-teste` faz esse caminho com você.
+
+### 4. Rode um teste só, ou só os que falharam
 
 ```powershell
 .venv\Scripts\python -m robot --outputdir results -t "Consulta De Conta Inexistente*" suites
@@ -41,7 +53,7 @@ Não rode a suíte inteira para testar uma hipótese. Abra uma sessão, navegue 
 .venv\Scripts\python -m robot --dryrun suites          # valida sintaxe e keywords sem conectar
 ```
 
-### 4. Capture a tela no ponto exato
+### 5. Capture a tela no ponto exato
 
 ```robotframework
 Take Screenshot                       # HTML no log; não precisa de navegador
@@ -54,7 +66,7 @@ A Mainframe3270 já tira um screenshot quando uma keyword falha. Abra o `log.htm
 
 | Sintoma | Causa provável | Correção |
 |---|---|---|
-| O texto foi parar no campo errado | Coordenada errada (lembre: 1-based) | `m3270 screen`, conferir a régua, `Get String Positions`. |
+| O texto foi parar no campo errado | Coordenada errada (lembre: 1-based) | `m3270 fields`, conferir a posição do campo, `Get String Positions`. |
 | Todas as escritas falham depois de uma | Teclado em erro (escreveu em área protegida) | `Execute Command    Reset` e corrigir a coordenada. |
 | A asserção falha, mas na tela está certo | Leu antes do host responder | `Wait Field Detected` ou `Wait Until String` depois do `Send Enter`. |
 | Passa sozinho e falha na suíte | Estado deixado pelo teste anterior | Cada teste começa da tela inicial (keyword de setup), ou um teste por suíte. |
