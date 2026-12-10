@@ -2,6 +2,7 @@
 Documentation     E3, E8–E11: segredos e proteção da sessão viva.
 Resource          resources/cli.resource
 Library           resources/Sessao.py
+Library           String
 Test Teardown     Parar Sessao Se Ativa
 
 *** Variables ***
@@ -114,3 +115,16 @@ Tela Registrada Na Falha Nao Contem A Senha
     ${xml}=    Get File    ${OUTPUT DIR}${/}falha-senha${/}output.xml
     Should Contain    ${xml}    SENHA..:
     Should Not Contain    ${xml}    ${SEGREDO_CURTO}    Senha vazou na tela registrada    values=False
+
+Screenshot Nunca Contem Conteudo De Campo Oculto
+    [Documentation]    E0-H5 contra o simulador. Prova de falha embutida: o texto do campo visível aparece.
+    [Tags]    E0-H5
+    Iniciar Sessao    env:HML_SENHA=${SEGREDO_CURTO}
+    M3270    fill    c2    \%{HML_SENHA}
+    M3270    fill    c1    VISIVEL1
+    ${r}=    M3270    kw    Take Screenshot
+    Deve Passar    ${r}
+    ${arquivo}=    Get Regexp Matches    ${r.stdout}    retorno: (\\S+\\.html)    1
+    ${html}=    Get File    ${arquivo}[0]
+    Should Contain    ${html}    VISIVEL1
+    Should Not Contain    ${html}    ${SEGREDO_CURTO}    Senha vazou no screenshot    values=False
