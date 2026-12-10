@@ -6,6 +6,22 @@ Permite que o **GitHub Copilot (modo agente, VS Code)** crie testes automatizado
 - Backlog por épico: [`specs/`](specs/)
 - Decisões de arquitetura: [`adrs/`](adrs/)
 
+## Autonomia: revisão humana mínima
+
+O desenvolvimento **deste repositório** acontece com o mínimo possível de revisão humana. Os princípios abaixo e a suíte verde substituem a revisão.
+
+- **Siga o backlog sem pedir confirmação:** pegue a próxima história, implemente com TDD, atualize os status, faça commit e push na `main`.
+- **Decida sozinho** o que os princípios resolvem (TDD/KISS/YAGNI, ADRs aceitos). Registre a decisão num ADR em vez de perguntar.
+- **Pare e pergunte só quando:**
+  - uma decisão contradiz um ADR `Aceito` ou o escopo;
+  - exige dependência nova;
+  - é irreversível fora do repo (publicar pacote, mexer em infraestrutura);
+  - depende do ambiente corporativo real (histórias do E0 marcadas "estação corporativa").
+- **A suíte verde é o portão.** Nunca faça push com `robot tests/` vermelho. Sem suíte verde, não há entrega.
+- **Relate em poucas linhas o que foi feito** e o que ficou bloqueado, sem pedir aprovação de cada passo.
+
+> Isso vale para quem **desenvolve** o projeto. O **produto** continua exigindo supervisão humana do agente do Copilot no banco (ADR-0008). Uma coisa não substitui a outra.
+
 ## Regras inegociáveis
 
 ### TDD
