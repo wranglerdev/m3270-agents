@@ -1,0 +1,15 @@
+{
+  "name": "m3270-agents-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gerar": "python scripts/gerar_referencia.py",
+    "dev": "npm run gerar && astro dev",
+    "build": "npm run gerar && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.14"
+  }
+}

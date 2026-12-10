@@ -1,0 +1,17 @@
+---
+// Gerado: docs/scripts/gerar_referencia.py (m3270 <cmd> --help). Não edite à mão.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import cli from '../../data/cli.json';
+
+const comandos = Object.entries(cli);
+const headings = comandos.map(([nome]) => ({ depth: 2, slug: nome, text: nome }));
+---
+<StarlightPage frontmatter={{ title: 'CLI m3270', description: 'Referência gerada do --help.' }} headings={headings}>
+	<p>Gerada do <code>--help</code> de cada subcomando. Fonte: <code>m3270.py</code>.</p>
+	{comandos.map(([nome, ajuda]) => (
+		<>
+			<h2 id={nome}>{nome}</h2>
+			<pre><code>{ajuda}</code></pre>
+		</>
+	))}
+</StarlightPage>

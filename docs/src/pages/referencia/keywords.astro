@@ -1,0 +1,24 @@
+---
+// Gerado: libdoc da Mainframe3270 na versão fixada em requirements.txt. Não edite à mão.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import lib from '../../data/mainframe3270.json';
+
+const ancora = (nome: string) => nome.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const headings = lib.keywords.map((k) => ({ depth: 2, slug: ancora(k.name), text: k.name }));
+---
+<StarlightPage
+	frontmatter={{ title: `Keywords Mainframe3270 ${lib.version}`, description: 'Referência gerada pelo libdoc.' }}
+	headings={headings}
+>
+	<p>
+		Gerada pelo <code>libdoc</code> da versão fixada no <code>requirements.txt</code>. É o vocabulário de
+		<code>m3270 kw</code> e das suítes.
+	</p>
+	{lib.keywords.map((k) => (
+		<>
+			<h2 id={ancora(k.name)}>{k.name}</h2>
+			<p><code>{[k.name, ...k.args.map((a) => a.repr)].join('    ')}</code></p>
+			<div set:html={k.doc} />
+		</>
+	))}
+</StarlightPage>
