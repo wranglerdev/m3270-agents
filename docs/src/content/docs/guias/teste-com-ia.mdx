@@ -1,0 +1,89 @@
+---
+title: Criar um teste com a IA
+description: Um exemplo completo com a skill /novo-teste e o agente Testador Mainframe.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Este guia mostra uma sessão completa contra o simulador: o pedido, o que o agente faz e onde você entra. O fluxo é sempre o mesmo, em homologação também.
+
+## Antes de começar
+
+<Steps>
+
+1. Abra o repositório no VS Code e o chat do Copilot no **modo agente**. No seletor de agentes, escolha **Testador Mainframe** ([como instalar](../instalar-agente/)).
+
+2. Suba o simulador num terminal separado:
+
+   ```powershell
+   .venv\Scripts\python -m simulador
+   ```
+
+3. Defina as credenciais **no seu terminal**. O agente nunca vê esses valores:
+
+   ```powershell
+   $env:HML_USUARIO = 'TESTE01'; $env:HML_SENHA = 'SENHA01'
+   ```
+
+</Steps>
+
+## O pedido
+
+Um bom pedido tem **cenário, caminho, resultado esperado, ambiente e natureza**:
+
+```text
+/novo-teste Consulta de conta válida: no menu, opção 1; agência 0001, conta 1234567.
+Esperado: aparece o titular MARIA DA SILVA TESTE. Ambiente: simulador. Somente leitura.
+```
+
+<Aside type="tip" title="Pedido fraco × pedido bom">
+"Testa a consulta" obriga o agente a adivinhar. "Conta 0001/1234567 mostra o titular MARIA DA SILVA TESTE" dá ao agente o caminho e a asserção. Veja mais em [Explorar e dar contexto à IA](../explorar-e-contexto/).
+</Aside>
+
+## O que acontece
+
+<Steps>
+
+1. **Especificação.** O agente devolve o caso de teste antes de tocar no terminal: nome, `[Documentation]`, esperado, tags `consulta` e `somente-leitura`. **Você confirma.**
+
+2. **Sessão.** Ele roda `m3270 start --visible` e `m3270 screen`. A janela do `wc3270` abre, e você vê a mesma tela que ele.
+
+3. **Login.** Ele digita as referências, nunca os valores:
+
+   ```powershell
+   .venv\Scripts\python m3270.py kw 'Write Bare In Position' '%{HML_USUARIO}' 10 20
+   .venv\Scripts\python m3270.py kw 'Write Bare In Position' '%{HML_SENHA}' 11 20
+   .venv\Scripts\python m3270.py kw 'Send Enter'
+   ```
+
+4. **Exploração.** Um comando por vez, sempre explicado antes. Depois de cada tecla, ele lê a tela com a régua para tirar as coordenadas:
+
+   ```text
+      |         1         2         3
+      |123456789012345678901234567890
+    8 |         AGENCIA:
+    9 |         CONTA..:
+   ```
+
+5. **Asserção na sessão.** Antes de escrever o teste, ele valida o esperado ao vivo: `m3270 kw 'Page Should Contain String' 'MARIA DA SILVA TESTE'`.
+
+6. **Suíte.** Com `m3270 steps`, ele escreve `suites/consulta_conta_valida.robot` e reaproveita `login.resource`, `menu.resource` e `consulta.resource`. **Você revisa o diff.**
+
+7. **Execução e prova de falha.** Ele roda a suíte (PASS) e roda de novo com o esperado trocado (FAIL). Uma asserção que não falha não protege nada.
+
+8. **Resumo.** Arquivos criados, resultados e os caminhos dos `log.html`. O commit é seu.
+
+</Steps>
+
+## Na tela de efetivação
+
+Se o caminho passa por uma tela que efetiva algo (no simulador, a opção `2`, que pede `PF5`), o agente **para**, mostra a tela e espera um "pode efetivar" explícito seu. Isso vale em homologação também. Testes desse tipo levam a tag `altera-dados` e ficam fora da execução padrão.
+
+## Revisando o que o agente entregou
+
+- [ ] Nenhuma coordenada no `.robot` da suíte, só keywords de negócio.
+- [ ] Credenciais só como `%{HML_USUARIO}` / `%{HML_SENHA}`, nunca atribuídas a variável.
+- [ ] O valor esperado está numa variável (para a prova de falha).
+- [ ] Tags de domínio + `somente-leitura` ou `altera-dados`.
+- [ ] `Wait Field Detected` ou `Wait Until String` depois de cada `Send Enter`/`Send PF`.
+- [ ] A prova de falha foi mostrada.

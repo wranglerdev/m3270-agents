@@ -1,0 +1,67 @@
+---
+title: Depurar testes
+description: Onde olhar e o que fazer quando uma exploração ou uma suíte falha.
+---
+
+import { Aside, FileTree } from '@astrojs/starlight/components';
+
+## Onde ficam as evidências
+
+<FileTree>
+- .m3270/ pasta da sessão exploratória (não vai para o git)
+  - robot.log console da sessão viva: erros de conexão aparecem aqui
+  - resultados/
+    - log.html cada `kw` executado pelo agente, com PASS/FAIL e telas
+    - output.xml
+- results/ execuções das suítes (`--outputdir results`)
+  - log.html
+  - report.html
+</FileTree>
+
+## Táticas
+
+### 1. Veja o que o host vê
+
+Rode a sessão com `--visible` e acompanhe na janela do `wc3270`. Numa suíte, use `--variable VISIVEL:True`. Ver a tela resolve metade dos problemas: campo errado, tela que não trocou, mensagem inesperada.
+
+### 2. Reproduza só o passo que falhou
+
+Não rode a suíte inteira para testar uma hipótese. Abra uma sessão, navegue até a tela e repita **só** o passo suspeito com `m3270 kw`:
+
+```powershell
+.venv\Scripts\python m3270.py kw 'Write Bare In Position' 0001 8 20
+.venv\Scripts\python m3270.py screen
+```
+
+### 3. Rode um teste só, ou só os que falharam
+
+```powershell
+.venv\Scripts\python -m robot --outputdir results -t "Consulta De Conta Inexistente*" suites
+.venv\Scripts\python -m robot --outputdir results --rerunfailed results\output.xml suites
+.venv\Scripts\python -m robot --dryrun suites          # valida sintaxe e keywords sem conectar
+```
+
+### 4. Capture a tela no ponto exato
+
+```robotframework
+Take Screenshot                       # HTML no log; não precisa de navegador
+Take Screenshot    img=${True}    browser=edge     # PNG, se a estação tiver Edge
+```
+
+A Mainframe3270 já tira um screenshot quando uma keyword falha. Abra o `log.html` e procure o iframe logo abaixo do FAIL.
+
+## Falhas comuns
+
+| Sintoma | Causa provável | Correção |
+|---|---|---|
+| O texto foi parar no campo errado | Coordenada errada (lembre: 1-based) | `m3270 screen`, conferir a régua, `Get String Positions`. |
+| Todas as escritas falham depois de uma | Teclado em erro (escreveu em área protegida) | `Execute Command    Reset` e corrigir a coordenada. |
+| A asserção falha, mas na tela está certo | Leu antes do host responder | `Wait Field Detected` ou `Wait Until String` depois do `Send Enter`. |
+| Passa sozinho e falha na suíte | Estado deixado pelo teste anterior | Cada teste começa da tela inicial (keyword de setup), ou um teste por suíte. |
+| `Wait Field Detected` dá timeout | Tela sem campo de entrada, ou host lento | `Wait Until String` com o texto da próxima tela; `Change Timeout`. |
+| Texto com caracteres trocados | Codepage | Veja [Conectar ao host](../conexao/). |
+| Mensagem lida pela metade | Tamanho do `Read` curto | `Read    24    2    79`. |
+
+<Aside type="danger" title="Não depure com TRACE em homologação">
+`--loglevel TRACE` grava os valores resolvidos dos argumentos, inclusive a senha. Use `--loglevel DEBUG`, que basta para ver tracebacks.
+</Aside>

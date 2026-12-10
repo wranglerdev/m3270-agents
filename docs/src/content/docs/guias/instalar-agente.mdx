@@ -1,0 +1,99 @@
+---
+title: Instalar o agente no VS Code
+description: Como o Copilot encontra o agente, a skill e as instruções, no projeto ou no seu perfil.
+---
+
+import { Aside, FileTree, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+O Copilot carrega quatro arquivos deste repositório:
+
+<FileTree>
+- .github/
+  - copilot-instructions.md regras inegociáveis e uso da CLI (sempre carregado)
+  - instructions/
+    - robot.instructions.md convenções para `*.robot` e `*.resource`
+  - agents/
+    - testador-mainframe.agent.md o agente e o fluxo de 8 passos
+  - skills/
+    - novo-teste/
+      - SKILL.md o comando `/novo-teste`
+</FileTree>
+
+## No projeto (recomendado)
+
+Basta abrir o repositório no VS Code: o Copilot lê `.github/` sozinho. Todo o time usa a mesma versão, revisada junto com o código.
+
+<Steps>
+
+1. Abra a pasta do repositório no VS Code.
+2. No chat, troque para o **modo agente**.
+3. No seletor **Agent**, escolha **Testador Mainframe**. Ele fica selecionado até você trocar.
+4. Digite `/` e confira se `novo-teste` aparece na lista.
+
+</Steps>
+
+## No seu perfil (qualquer repositório)
+
+Para usar o agente e a skill em outro repositório de testes, copie os arquivos para as pastas de usuário do Copilot:
+
+<Tabs>
+<TabItem label="PowerShell">
+
+```powershell
+$destino = "$env:USERPROFILE\.copilot"
+New-Item -ItemType Directory -Force "$destino\agents", "$destino\skills\novo-teste", "$destino\instructions" | Out-Null
+Copy-Item .github\agents\testador-mainframe.agent.md "$destino\agents\"
+Copy-Item .github\skills\novo-teste\SKILL.md "$destino\skills\novo-teste\"
+Copy-Item .github\instructions\robot.instructions.md "$destino\instructions\"
+```
+
+</TabItem>
+<TabItem label="Pela interface">
+
+Na paleta de comandos, rode **Chat: Open Customizations**. Crie o agente, a skill ou as instruções escolhendo o escopo **User**, e cole o conteúdo dos arquivos deste repositório.
+
+</TabItem>
+</Tabs>
+
+| Tipo | No projeto | No perfil |
+|---|---|---|
+| Agente | `.github/agents/` | `~/.copilot/agents/` |
+| Skill | `.github/skills/<nome>/SKILL.md` | `~/.copilot/skills/<nome>/SKILL.md` |
+| Instruções | `.github/instructions/` | `~/.copilot/instructions/` |
+
+<Aside type="caution" title="A cópia no perfil não se atualiza sozinha">
+Quando o repositório mudar as regras, copie de novo. E o agente continua precisando da CLI `m3270` e do `.venv` na pasta em que você trabalha.
+</Aside>
+
+## Criar a sua própria skill
+
+Uma skill é uma pasta com um `SKILL.md`. O `name` precisa ser igual ao nome da pasta (minúsculas, números e hífen). A `description` diz **quando** usar:
+
+```markdown
+---
+name: revisar-teste
+description: Use quando o analista pedir para revisar uma suíte Robot de mainframe já escrita.
+disable-model-invocation: true
+---
+Revise a suíte indicada contra .github/instructions/robot.instructions.md e liste o que viola as convenções.
+```
+
+`disable-model-invocation: true` faz a skill rodar só quando chamada por `/revisar-teste`. Sem essa linha, o Copilot também pode carregá-la sozinho quando o pedido combinar com a descrição.
+
+## Aprovação automática de comandos (opcional)
+
+O VS Code pede confirmação a cada comando no terminal. É isso que garante a supervisão. Se quiser, libere **só** os comandos somente leitura, em `settings.json` do usuário:
+
+```jsonc
+"chat.tools.terminal.autoApprove": {
+  "/^\\.venv\\\\Scripts\\\\python(\\.exe)? m3270\\.py (screen|steps)$/i": { "approve": true, "matchCommandLine": true }
+}
+```
+
+<Aside type="danger">
+Nunca libere `m3270.py kw` nem `robot`: são eles que digitam na tela e executam testes.
+</Aside>
+
+<Aside type="note">
+A política do Copilot da organização pode desligar o modo agente, os agentes personalizados, as skills ou o terminal. Se algo não aparecer, veja o [E0-H3](https://github.com/wranglerdev/m3270-agents/blob/main/specs/E0-spike.md) e fale com quem administra o Copilot.
+</Aside>

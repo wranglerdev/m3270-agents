@@ -1,0 +1,82 @@
+---
+title: Explorar telas e dar contexto à IA
+description: Técnicas para mapear telas 3270 e para o agente acertar de primeira.
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+O protocolo 3270 não dá nome aos campos: só há posições, atributos e texto. Explorar bem é descobrir **onde** estão os campos e **o que** prova o resultado. Dar contexto é poupar o agente de adivinhar.
+
+## Técnicas de exploração
+
+<CardGrid>
+	<Card title="Leia a régua" icon="magnifier">
+		`m3270 screen` numera linhas e colunas. Um rótulo em `10 |         USUARIO:` começa na coluna 10. O campo costuma começar duas colunas depois do rótulo, porque o byte de atributo ocupa uma posição.
+	</Card>
+	<Card title="Ande pelos campos" icon="right-arrow">
+		`m3270 kw 'Move Next Field'` pula para o próximo campo de entrada, e a linha `Cursor:` mostra onde ele começa. Repita para mapear todos. `Execute Command    Home` volta ao primeiro campo.
+	</Card>
+	<Card title="Pergunte à tela" icon="list-format">
+		`m3270 kw 'Get String Positions' 'CONTA'` devolve as posições do texto. Use quando a régua deixar dúvida.
+	</Card>
+	<Card title="Leia só o que importa" icon="document">
+		`m3270 kw Read 24 2 78` lê a linha de mensagens. É melhor que `Page Should Contain String` quando o texto pode aparecer em outro lugar da tela.
+	</Card>
+</CardGrid>
+
+### Receitas rápidas
+
+| Quero... | Comando |
+|---|---|
+| Mapear os campos de entrada | `kw 'Move Next Field'` várias vezes, olhando o `Cursor:` |
+| Saber se um texto está na tela | `kw 'Page Should Contain String' 'TEXTO'` |
+| Ler a mensagem de retorno | `kw Read 24 2 78` (ajuste a linha da sua aplicação) |
+| Validar um formato variável (data, número) | `kw 'Page Should Match Regex' '\\d{2}/\\d{2}/\\d{4}'` |
+| Limpar um campo antes de digitar | `kw 'Move Cursor To' 9 20` e depois `kw 'Delete Field'` |
+| Voltar uma tela | `kw 'Send PF' 3` (confira a convenção da sua aplicação) |
+| Destravar o teclado depois de erro | `kw 'Execute Command' Reset` |
+
+<Aside type="note" title="Barra invertida dobrada">
+Os argumentos do `kw` passam pelo Robot, como numa suíte: em regex, escreva `\\d`, não `\d`. Com uma barra só, o Robot transforma `\d` em `d`.
+</Aside>
+
+<Aside type="caution" title="Teclado em erro">
+Digitar numa área protegida trava o teclado (estado `E`). A partir daí, toda escrita falha. Rode `kw 'Execute Command' Reset`, confira o cursor com `screen` e escreva na coordenada certa.
+</Aside>
+
+## Dando contexto ao agente
+
+### No pedido
+
+- **Caminho completo:** "menu, opção 1" ou o código da transação, e não só "a tela de consulta".
+- **Dado de teste concreto:** agência e conta que existem em homologação, e o que deve aparecer.
+- **Asserção exata:** o texto da mensagem, como aparece na tela (maiúsculas, sem acento, como o host mostra).
+- **Linha de mensagens da aplicação:** muitas usam a 24; algumas, a 23 ou a 1.
+- **Natureza:** somente leitura ou altera dados.
+
+### Com arquivos
+
+No chat do Copilot, use `#file` para anexar o que o agente deve reaproveitar:
+
+```text
+/novo-teste ... Reaproveite #file:suites/resources/telas/login.resource e
+#file:suites/resources/telas/menu.resource. A tela nova é a de extrato.
+```
+
+Para mostrar uma tela que você navegou à mão, rode `m3270 screen` e use `#terminalLastCommand` no chat. Ou copie a saída e cole entre crases.
+
+### No repositório (contexto permanente)
+
+A melhor fonte de contexto são os próprios `.resource`. Documente cada tela uma vez, e todo pedido futuro se beneficia:
+
+```robotframework
+*** Settings ***
+Documentation     Tela EXTRATO (transação EXT1). Acesso: menu, opção 4.
+...               Campos: agência (8, 20, 4), conta (9, 20, 7), período (10, 20, 6, MMAAAA).
+...               Mensagens na linha 24. PF7/PF8 paginam. PF3 volta ao menu.
+Resource          ../ambiente.resource
+```
+
+<Aside type="tip">
+Regras que valem para toda a aplicação (linha de mensagens, teclas de paginação, formato de datas) cabem em `.github/instructions/robot.instructions.md`. O Copilot carrega esse arquivo sempre que mexe num `.robot` ou num `.resource`.
+</Aside>

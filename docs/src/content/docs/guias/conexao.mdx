@@ -1,0 +1,106 @@
+---
+title: Conectar ao host
+description: Simulador, homologação, TLS, codepage, proxy, LU e modelo de terminal, na CLI e nas suítes.
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Toda conexão passa pela keyword `Open Connection` da Mainframe3270. A CLI `m3270` monta essa chamada a partir das opções do `start`, e as suítes a fazem em `suites/resources/ambiente.resource`. **Use os mesmos parâmetros nos dois lugares**: o que funcionou na exploração tem que funcionar na suíte.
+
+## Receitas
+
+<Tabs>
+<TabItem label="Simulador">
+
+```powershell
+.venv\Scripts\python -m simulador                 # terminal separado
+.venv\Scripts\python m3270.py start --visible       # 127.0.0.1:3270 é o padrão
+```
+
+```robotframework
+Open Connection    127.0.0.1    port=3270
+```
+
+</TabItem>
+<TabItem label="Homologação">
+
+```powershell
+.venv\Scripts\python m3270.py start --host hml.exemplo.interno --port 23 --visible
+```
+
+```powershell
+.venv\Scripts\python -m robot --variable HOST:hml.exemplo.interno --variable PORTA:23 suites
+```
+
+</TabItem>
+<TabItem label="TLS">
+
+O prefixo `L:` no host liga TLS no wc3270/ws3270. O certificado é validado pelo repositório de certificados do Windows, o que inclui a CA interna do banco.
+
+```powershell
+.venv\Scripts\python m3270.py start --host L:hml.exemplo.interno --port 992
+```
+
+```robotframework
+Open Connection    L:hml.exemplo.interno    port=992
+```
+
+</TabItem>
+<TabItem label="Codepage e proxy">
+
+Argumentos do emulador vão em `--emulador`, entre aspas e separados por espaço. Na suíte, eles viram `extra_args`.
+
+```powershell
+.venv\Scripts\python m3270.py start --host hml.exemplo.interno --emulador "-codepage cp275 -proxy http:proxy.interno:8080"
+```
+
+```robotframework
+@{EXTRAS}=    Create List    -codepage    cp275    -proxy    http:proxy.interno:8080
+Open Connection    hml.exemplo.interno    extra_args=${EXTRAS}
+```
+
+</TabItem>
+<TabItem label="LU">
+
+Para pedir uma LU específica, use `LU@host` na CLI ou o argumento `lu` na suíte.
+
+```powershell
+.venv\Scripts\python m3270.py start --host LUTESTE1@hml.exemplo.interno
+```
+
+```robotframework
+Open Connection    hml.exemplo.interno    lu=LUTESTE1
+```
+
+</TabItem>
+</Tabs>
+
+## Parâmetros que importam
+
+| Onde | Parâmetro | Para quê |
+|---|---|---|
+| `start` | `--host`, `--port` | Host (com `L:` para TLS, `LU@` para LU) e porta. |
+| `start` | `--emulador "ARGS"` | Argumentos do wc3270/ws3270: `-codepage`, `-proxy`, `-model`, `-xrm ...`. |
+| `start` | `--visible` | Abre a janela do `wc3270` para você acompanhar o que o agente faz. |
+| `start` | `--timeout S` | Segundos para conectar. Aumente se o host demora a mostrar a primeira tela. |
+| `start` | `--ocioso S` | Encerra a sessão depois de S segundos sem comandos (padrão 900). |
+| `Library` | `visible`, `timeout`, `wait_time`, `model` | Os mesmos ajustes, no import da Mainframe3270 na suíte. |
+| `Library` | `wait_time_after_write` | Pausa depois de cada escrita, para hosts que perdem teclas digitadas rápido demais. |
+
+<Aside type="tip" title="Arquivo de sessão">
+Se o time já usa um arquivo de sessão do wc3270 (`.wc3270`), a suíte pode usar `Open Connection From Session File    caminho.wc3270`. Assim, codepage, modelo e host ficam num lugar só.
+</Aside>
+
+## Quando não conecta
+
+| Sintoma | Causa provável | O que fazer |
+|---|---|---|
+| `Não foi possível iniciar a sessão` logo de cara | Host ou porta errados, ou firewall | Teste com `tools\wc3270\wc3270.exe host:porta`. Veja `.m3270\robot.log`. |
+| Conecta, mas a tela vem com caracteres trocados | Codepage diferente da do host | `--emulador "-codepage cp275"` (ou a do seu host). |
+| Funciona sem `--visible` e falha com ele | Porta local do `-scriptport` bloqueada | Rode sem `--visible` e acompanhe pelo `m3270 screen`. |
+| `unknown encoding: utf-8:surrogateescape` | `PYTHONIOENCODING` com tratador de erro | `$env:PYTHONIOENCODING = 'utf-8'` antes do `robot`. |
+| Timeout esperando campo | O host não libera um campo de entrada na primeira tela | Aumente `--timeout`. Telas só de leitura pedem `Send Enter` antes. |
+
+<Aside type="caution">
+Não use `-trace` contra homologação. O trace do emulador grava tudo o que é digitado, inclusive senhas.
+</Aside>
