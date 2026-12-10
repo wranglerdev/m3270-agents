@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     E3, E8–E11: CLI m3270 + sessão Robot viva.
 Resource          resources/cli.resource
+Library           String
 Test Teardown     Parar Sessao Se Ativa
 
 *** Test Cases ***
@@ -333,6 +334,65 @@ Steps Inclui Keyword De Negocio Como Foi Chamada
     Should Contain    ${r.stdout}    ${SPACE * 4}Import Resource${SPACE * 4}${login}
     Should Contain    ${r.stdout}    ${SPACE * 4}Fazer Login${SPACE * 4}${USUARIO_SIM}${SPACE * 4}${SENHA_SIM}
 
+Steps Suite Gera Arquivo Que Passa Contra O Simulador
+    [Tags]    E10-H1
+    Iniciar Sessao
+    Explorar Login Pela Sessao
+    ${r}=    M3270    steps    --suite    Login Leva Ao Menu
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    [Tags]${SPACE * 4}somente-leitura
+    ${g}=    Rodar Suite Gerada    ${r.stdout}
+    Should Be Equal As Integers    ${g.rc}    0    ${g.stdout}
+
+Steps Suite Gera Arquivo Que Falha Com Esperado Alterado
+    [Tags]    E10-H1
+    Iniciar Sessao
+    Explorar Login Pela Sessao
+    ${r}=    M3270    steps    --suite    Login Leva Ao Menu
+    ${alterada}=    Replace String    ${r.stdout}    MENU PRINCIPAL    TEXTO QUE NAO EXISTE
+    ${g}=    Rodar Suite Gerada    ${alterada}
+    Should Not Be Equal As Integers    ${g.rc}    0    ${g.stdout}
+
+Steps Suite Marca Altera Dados Quando Houve Efetivacao
+    [Tags]    E10-H1
+    Iniciar Sessao
+    Ir Para Opcao    2
+    M3270    fill    c1    1,00
+    M3270    press    enter
+    M3270    press    pf5
+    ${r}=    M3270    steps    --suite    Transferencia Simulada
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    [Tags]${SPACE * 4}altera-dados
+    Should Not Contain    ${r.stdout}    somente-leitura
+
+Steps Numerado Mostra Indice De Cada Passo
+    [Tags]    E10-H2
+    Iniciar Sessao
+    M3270    kw    Move Cursor To    11    20
+    M3270    kw    Move Cursor To    10    20
+    ${r}=    M3270    steps    -n
+    Deve Passar    ${r}
+    Should Match Regexp    ${r.stdout}    (?m)^ {4}Move Cursor To {4}11 {4}20 {4}# 1$
+    Should Match Regexp    ${r.stdout}    (?m)^ {4}Move Cursor To {4}10 {4}20 {4}# 2$
+
+Steps Desde N Omite Passos Anteriores
+    [Tags]    E10-H2
+    Iniciar Sessao
+    M3270    kw    Move Cursor To    11    20
+    M3270    kw    Move Cursor To    10    20
+    ${r}=    M3270    steps    --desde    2
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    Move Cursor To${SPACE * 4}10${SPACE * 4}20
+    Should Not Contain    ${r.stdout}    Move Cursor To${SPACE * 4}11
+
+Steps Desde Fora Do Intervalo Falha Com Mensagem Clara
+    [Tags]    E10-H2
+    Iniciar Sessao
+    M3270    kw    Move Cursor To    11    20
+    ${r}=    M3270    steps    --desde    9
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    fora do intervalo
+
 *** Keywords ***
 Linhas Do Steps Devem Rodar Como Suite
     [Arguments]    ${passos}
@@ -348,3 +408,17 @@ Linhas Do Steps Devem Rodar Como Suite
     ${g}=    Run Process    ${PYTHON}    -m    robot    --outputdir    ${OUTPUT DIR}${/}gerado
     ...    ${DIR_SESSAO}${/}gerado.robot    stderr=STDOUT
     Should Be Equal As Integers    ${g.rc}    0    ${g.stdout}
+
+Explorar Login Pela Sessao
+    M3270    fill    c1    ${USUARIO_SIM}
+    M3270    fill    c2    ${SENHA_SIM}
+    M3270    press    enter
+    ${r}=    M3270    kw    Page Should Contain String    MENU PRINCIPAL
+    Deve Passar    ${r}
+
+Rodar Suite Gerada
+    [Arguments]    ${conteudo}
+    Create File    ${DIR_SESSAO}${/}gerada.robot    ${conteudo}
+    ${g}=    Run Process    ${PYTHON}    -m    robot    --outputdir    ${OUTPUT DIR}${/}gerada
+    ...    ${DIR_SESSAO}${/}gerada.robot    stderr=STDOUT
+    RETURN    ${g}

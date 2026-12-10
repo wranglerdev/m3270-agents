@@ -34,6 +34,7 @@ Analista ⇄ Copilot (modo agente, VS Code)
 | `browser_console_messages` | — | `history`: comandos, status e mensagens | E8 |
 | lista de ferramentas | — | `keywords [filtro]`: keywords disponíveis na sessão | E8 |
 | `browser_generate_test` / codegen | `steps` (linhas soltas) | `steps --suite`: arquivo `.robot` executável | E10 |
+| gravação de navegação manual | — | rejeitada: a tecla AID não é observável sem trace ([ADR-0013](../adrs/E10-geracao/0013-sem-gravacao-de-navegacao-manual.md)) | E10 |
 | relatório de falha | `log.html` | `resultado`: falhas + tela no momento da falha | E11 |
 | abas | — | (sem mudança: `Open Connection` com `alias` + `Switch Connection` via `kw`) | — |
 
@@ -46,7 +47,7 @@ Analista ⇄ Copilot (modo agente, VS Code)
 | [E7: Simulador v2](E7-simulador-v2.md) | Telas para exercitar as novas ferramentas | — | Concluído |
 | [E8: Leitura estruturada](E8-leitura.md) | `fields`, `status`, `history`, `keywords` | E7 | Concluído |
 | [E9: Ações por campo e tecla](E9-acoes.md) | `fill`, `press`, keywords de negócio na sessão | E8 | Concluído |
-| [E10: Geração de suíte](E10-geracao.md) | `steps --suite`, trechos do diário, gravação manual (spike) | E9 | Pendente |
+| [E10: Geração de suíte](E10-geracao.md) | `steps --suite`, trechos do diário, gravação manual (spike: rejeitada) | E9 | Concluído |
 | [E11: Diagnóstico](E11-diagnostico.md) | `resultado` e tela registrada na falha | E3 | Pendente |
 | [E12: Copilot e docs v2](E12-copilot-docs.md) | Instruções, skills e site com as ferramentas novas | E8–E11 | Pendente |
 | [E13: Validação no banco](E13-validacao-banco.md) | Pendências do incremento 1 na estação corporativa e piloto | — | Em andamento |

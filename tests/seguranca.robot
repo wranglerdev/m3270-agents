@@ -81,3 +81,12 @@ Fill Com Segredo Nao Vaza Valor
     M3270    stop
     ${xml}=    Get File    ${DIR_SESSAO}${/}.m3270${/}resultados${/}output.xml
     Should Not Contain    ${xml}    ${SEGREDO_CURTO}    Segredo vazou no output.xml    values=False
+
+Steps Suite Usa Referencia De Segredo E Nunca O Valor
+    [Tags]    E10-H1
+    Iniciar Sessao    env:HML_SENHA=${SEGREDO_CURTO}
+    M3270    fill    c2    \%{HML_SENHA}
+    ${r}=    M3270    steps    --suite    Com Segredo
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    \%{HML_SENHA}
+    Should Not Contain    ${r.stdout}    ${SEGREDO_CURTO}    Segredo vazou no steps --suite    values=False

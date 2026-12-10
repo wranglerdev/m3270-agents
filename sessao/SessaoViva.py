@@ -24,7 +24,7 @@ class SessaoViva:
         endereco = PREFIXO_PIPE + pipe
         with open(arquivo_authkey, "rb") as f:
             authkey = f.read()
-        self.diario, self.historico, self.resources = [], [], []
+        self.diario, self.historico, self.resources, self.efetivacoes = [], [], [], []
         self.ocioso = float(ocioso)
         self.ultimo = self.anterior = time.time()
         threading.Thread(target=self._vigiar, args=(endereco, authkey), daemon=True).start()
@@ -59,7 +59,10 @@ class SessaoViva:
         if cmd == "screen":
             return dict(status="PASS", **self._tela())
         if cmd == "steps":
-            return {"status": "PASS", "passos": self.diario}
+            bi = BuiltIn()
+            return {"status": "PASS", "passos": self.diario, "efetivacoes": self.efetivacoes,
+                    "host": bi.get_variable_value("${HOST}"), "porta": bi.get_variable_value("${PORTA}"),
+                    "extra": bi.get_variable_value("${EXTRA}")}
         if cmd == "fill":
             return self._fill(pedido["alvo"], pedido["valor"])
         if cmd == "press":
@@ -80,12 +83,15 @@ class SessaoViva:
 
     def _rodar(self, nome, args):
         """Executa uma keyword. PASS entra no diário; tudo entra no histórico (sem segredos)."""
+        efetiva = _normalizar(nome) == "sendpf" and _tela_de_efetivacao()
         try:
             retorno = BuiltIn().run_keyword(nome, *args)
         except Exception as erro:
             resposta = {"status": "FAIL", "mensagem": _mascarar(str(erro), args)}
         else:
             self.diario.append([nome] + list(args))
+            if efetiva:
+                self.efetivacoes.append(len(self.diario))
             if _normalizar(nome) == "importresource":
                 self.resources.append(BuiltIn().replace_variables(args[0]))
             resposta = {"status": "PASS", "retorno": None if retorno is None else str(retorno)}
@@ -200,6 +206,15 @@ def _posicao(alvo, campos):
         if 0 <= deslocamento < c["tamanho"]:
             return linha, coluna, c["tamanho"] - deslocamento
     raise ValueError("Posição %s está fora de campo de entrada. Rode 'm3270 fields'." % alvo)
+
+
+def _tela_de_efetivacao():
+    """Heurística para a tag altera-dados do steps --suite: PF numa tela que fala em efetivar."""
+    try:
+        tela = BuiltIn().run_keyword("Read All Screen").upper()
+    except Exception:
+        return False
+    return "EFETIV" in tela or "CONFIRMA" in tela
 
 
 def _normalizar(nome):

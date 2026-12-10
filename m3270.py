@@ -23,17 +23,17 @@ import argparse
 import getpass
 import hashlib
 import os
-import re
 import secrets
 import subprocess
 import sys
 import time
 from multiprocessing.connection import Client
 
+from m3270_formato import formatar_suite, formatar_tela, linha_robot
+
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SUITE_SESSAO = os.path.join(RAIZ, "sessao", "sessao.robot")
 PREFIXO_PIPE = "\\\\.\\pipe\\"
-COLS = 80
 
 
 def nome_pipe(pasta):
@@ -62,29 +62,10 @@ def enviar(pedido):
         return None
 
 
-def formatar_tela(resposta):
+def tela_da_resposta(resposta):
     if resposta.get("tela") is None:
         return "(tela indisponível: %s)" % resposta.get("erro_tela", "")
-    texto = resposta["tela"]
-    dezenas = "".join(str(c // 10 % 10) if c % 10 == 0 else " " for c in range(1, COLS + 1))
-    unidades = "".join(str(c % 10) for c in range(1, COLS + 1))
-    linhas = ["   |" + dezenas, "   |" + unidades]
-    linhas += ["%2d |%s" % (n, texto[i:i + COLS])
-               for n, i in enumerate(range(0, len(texto), COLS), 1)]
-    linhas.append("Cursor: linha %d, coluna %d" % tuple(resposta["cursor"]))
-    return "\n".join(linhas)
-
-
-def escapar(arg):
-    """Argumento → célula .robot (espaços significativos viram ${SPACE})."""
-    if arg == "":
-        return "${EMPTY}"
-    arg = re.sub(r" (?= )", "${SPACE}", arg)
-    if arg.startswith(" "):
-        arg = "${SPACE}" + arg[1:]
-    if arg.endswith(" "):
-        arg = arg[:-1] + "${SPACE}"
-    return arg
+    return formatar_tela(resposta["tela"], resposta["cursor"])
 
 
 def sem_sessao():
@@ -141,7 +122,7 @@ def cmd_screen(a):
     resposta = enviar({"cmd": "screen"})
     if resposta is None:
         return sem_sessao()
-    print(formatar_tela(resposta))
+    print(tela_da_resposta(resposta))
     return 0 if resposta.get("tela") is not None else 1
 
 
@@ -166,7 +147,7 @@ def responder(resposta):
         print("PASS" + ("  retorno: %s" % retorno if retorno is not None else ""))
     else:
         print("FAIL: %s" % resposta.get("mensagem"))
-    print(formatar_tela(resposta))
+    print(tela_da_resposta(resposta))
     return 0 if resposta["status"] == "PASS" else 1
 
 
@@ -174,8 +155,19 @@ def cmd_steps(a):
     resposta = enviar({"cmd": "steps"})
     if resposta is None:
         return sem_sessao()
-    for passo in resposta["passos"]:
-        print("    " + "    ".join(escapar(p) for p in passo))
+    passos = list(enumerate(resposta["passos"], 1))
+    if a.desde and not 1 <= a.desde <= len(passos):
+        print("Erro: --desde %d está fora do intervalo (o diário tem %d passos)." % (
+            a.desde, len(passos)))
+        return 1
+    passos = passos[a.desde - 1:] if a.desde else passos
+    if a.suite:
+        efetivacoes = [n for n, _ in passos if n in resposta["efetivacoes"]]
+        print(formatar_suite(a.suite, passos, efetivacoes, resposta["host"], resposta["porta"],
+                             resposta["extra"]), end="")
+        return 0
+    for numero, passo in passos:
+        print(linha_robot(passo, numero if a.n else None))
     return 0
 
 
@@ -272,7 +264,12 @@ def main(argv=None):
     p = sub.add_parser("press", help="tecla AID + espera a resposta (Wait Field Detected)")
     p.add_argument("tecla", help="enter, clear, pf1..pf24, pa1..pa3")
     p.set_defaults(func=cmd_press)
-    sub.add_parser("steps", help="passos bem-sucedidos como linhas .robot").set_defaults(func=cmd_steps)
+    p = sub.add_parser("steps", help="passos bem-sucedidos como linhas .robot")
+    p.add_argument("-n", action="store_true", help="numera os passos (comentário # N)")
+    p.add_argument("--desde", type=int, default=0, metavar="N", help="só a partir do passo N")
+    p.add_argument("--suite", metavar="NOME", help="imprime uma suíte .robot executável com um "
+                   "caso NOME (tag altera-dados se houve PF em tela de efetivação)")
+    p.set_defaults(func=cmd_steps)
     sub.add_parser("stop", help="encerra a sessão").set_defaults(func=cmd_stop)
     sub.add_parser("fields", help="campos de entrada da tela (ref, posição, atributos, rótulo)"
                    ).set_defaults(func=cmd_fields)
