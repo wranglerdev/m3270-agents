@@ -44,7 +44,7 @@
 	--sl-color-gray-6: var(--m-border);
 	--sl-color-gray-7: var(--m-card);
 	--sl-color-black: var(--m-bg);
-	--sl-color-bg-nav: color-mix(in oklch, var(--m-bg) 85%, transparent);
+	--sl-color-bg-nav: color-mix(in oklab, var(--m-bg) 85%, transparent);
 	--sl-color-bg-sidebar: var(--m-bg);
 	--sl-color-hairline: var(--m-border);
 	--sl-color-hairline-light: var(--m-border);
@@ -76,7 +76,7 @@
 	--sl-color-gray-6: var(--m-border);
 	--sl-color-gray-7: var(--m-sunken);
 	--sl-color-black: var(--m-bg);
-	--sl-color-bg-nav: color-mix(in oklch, var(--m-bg) 85%, transparent);
+	--sl-color-bg-nav: color-mix(in oklab, var(--m-bg) 85%, transparent);
 	--sl-color-bg-sidebar: var(--m-bg);
 	--sl-color-hairline: var(--m-border);
 	--sl-color-hairline-light: var(--m-border);
@@ -126,6 +126,10 @@ site-search button[data-open-modal] {
 .sidebar-pane {
 	border-inline-end: 1px solid var(--m-border);
 }
+.sidebar-content li {
+	border-inline-start: 0;
+	padding-inline-start: 0;
+}
 .sidebar-content a {
 	border-radius: var(--m-radius);
 	padding-block: 0.4em;
@@ -163,22 +167,16 @@ site-search button[data-open-modal] {
 	text-transform: uppercase;
 	color: var(--sl-color-gray-3);
 }
-starlight-toc nav > ul {
-	border-inline-start: 1px solid var(--m-border);
-}
 starlight-toc a {
 	color: var(--sl-color-gray-3);
-	border-radius: 0;
-	margin-inline-start: -1px;
-	border-inline-start: 1px solid transparent;
-	transition: color 0.15s, border-color 0.15s;
+	transition: color 0.15s;
 }
 starlight-toc a:hover {
 	color: var(--sl-color-white);
 }
 starlight-toc a[aria-current='true'] {
-	color: var(--sl-color-text-accent);
-	border-inline-start-color: var(--m-primary);
+	color: var(--sl-color-white);
+	font-weight: 500;
 }
 
 /* ---------- Conteúdo ---------- */
@@ -196,7 +194,7 @@ h1#_top {
 }
 .sl-markdown-content a:not(:where(.not-content *)) {
 	color: var(--sl-color-text-accent);
-	text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+	text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
 	text-underline-offset: 0.2em;
 	transition: text-decoration-color 0.15s;
 }
@@ -212,8 +210,10 @@ h1#_top {
 	background: var(--m-muted);
 }
 .sl-markdown-content blockquote {
-	border-inline-start: 2px solid var(--m-border-strong);
+	border: 0;
+	padding-inline-start: 0;
 	color: var(--sl-color-gray-3);
+	font-style: italic;
 }
 .sl-markdown-content hr {
 	border-color: var(--m-border);
@@ -245,50 +245,92 @@ h1#_top {
 	color: var(--sl-color-white);
 }
 .sl-markdown-content tbody tr:hover td {
-	background: color-mix(in oklch, var(--m-accent) 60%, transparent);
+	background: color-mix(in oklab, var(--m-accent) 60%, transparent);
 }
 
-/* ---------- Avisos (callouts à la Fumadocs: cartão com barra lateral) ---------- */
+/* ---------- Avisos: cartão com leve tom da cor do tipo, sem barra lateral ---------- */
 .starlight-aside {
-	border: 1px solid var(--m-border);
-	border-inline-start: 3px solid var(--sl-color-asides-border);
-	border-radius: var(--m-radius);
-	background: var(--m-card);
-	padding: 0.9rem 1.1rem;
+	--m-tom: var(--sl-color-asides-border);
+	border: 1px solid color-mix(in oklab, var(--m-tom) 22%, var(--m-border));
+	border-radius: var(--m-radius-lg);
+	background: color-mix(in oklab, var(--m-tom) 6%, var(--m-card));
+	padding: 0.85rem 1rem 0.85rem 2.75rem;
+	position: relative;
 	font-size: 0.9375rem;
+	color: var(--sl-color-gray-1);
 }
 .starlight-aside__title {
-	font-size: 0.875rem;
+	font-size: 0.9rem;
 	font-weight: 600;
+	color: var(--sl-color-white);
+	margin-bottom: 0.15rem;
+}
+.starlight-aside__icon {
+	position: absolute;
+	left: 1rem;
+	top: 1.05rem;
+	width: 1.1rem;
+	height: 1.1rem;
+	color: var(--m-tom);
+}
+.starlight-aside__content {
+	color: var(--sl-color-gray-2);
 }
 
 /* ---------- Cards ---------- */
 .card {
+	position: relative;
 	border: 1px solid var(--m-border);
 	border-radius: var(--m-radius-lg);
 	background: var(--m-card);
-	padding: 1.25rem;
-	transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+	padding: 1.25rem 1.25rem 1.35rem;
+	gap: 0.6rem;
+	overflow: hidden;
+	transition: border-color 0.2s, box-shadow 0.2s;
+}
+.card::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(28rem 10rem at 0% 0%, color-mix(in oklab, var(--m-primary) 9%, transparent), transparent 70%);
+	opacity: 0;
+	transition: opacity 0.25s;
+	pointer-events: none;
 }
 .card:hover {
 	border-color: var(--m-border-strong);
-	background: color-mix(in oklch, var(--m-card) 70%, var(--m-accent));
+	box-shadow: 0 4px 16px oklch(0% 0 0 / 0.12);
 }
-.card .icon {
-	--sl-card-border: transparent;
-	color: var(--m-primary);
-	background: var(--sl-color-accent-low);
-	border: 1px solid color-mix(in oklch, var(--m-primary) 30%, transparent);
-	border-radius: 0.5rem;
-	padding: 0.35rem;
+.card:hover::before {
+	opacity: 1;
 }
 .card .title {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.85rem;
 	font-size: 1rem;
 	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--sl-color-white);
+}
+.card .icon {
+	box-sizing: content-box;
+	width: 1.1rem;
+	height: 1.1rem;
+	padding: 0.45rem;
+	margin: 0;
+	border-radius: 0.55rem;
+	border: 1px solid var(--m-border);
+	background: var(--m-sunken);
+	color: var(--sl-color-text-accent);
 }
 .card .body {
 	color: var(--sl-color-gray-3);
 	font-size: 0.9rem;
+	line-height: 1.65;
+}
+.card .body > :first-child {
+	margin-top: 0;
 }
 
 .sl-link-card {
@@ -296,24 +338,35 @@ h1#_top {
 	border-radius: var(--m-radius-lg);
 	background: var(--m-card);
 	box-shadow: none;
-	transition: border-color 0.15s, background-color 0.15s;
+	padding: 1rem 1.15rem;
+	transition: border-color 0.2s, background-color 0.2s;
 }
 .sl-link-card:hover {
-	border-color: color-mix(in oklch, var(--m-primary) 55%, var(--m-border));
-	background: color-mix(in oklch, var(--m-card) 85%, var(--sl-color-accent-low));
+	border-color: var(--m-border-strong);
+	background: color-mix(in oklab, var(--m-card) 92%, var(--sl-color-white));
 }
 .sl-link-card .title {
 	font-weight: 600;
+	color: var(--sl-color-white);
+}
+.sl-link-card .description {
+	color: var(--sl-color-gray-3);
+	font-size: 0.875rem;
 }
 .sl-link-card .icon {
-	color: var(--m-primary);
+	color: var(--sl-color-gray-3);
+	transition: transform 0.2s, color 0.2s;
+}
+.sl-link-card:hover .icon {
+	color: var(--sl-color-text-accent);
+	transform: translateX(3px);
 }
 
 /* ---------- Passos (Steps): círculos numerados com trilho ---------- */
 .sl-steps > li::before {
 	color: var(--sl-color-text-accent);
 	background: var(--sl-color-accent-low);
-	box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--m-primary) 45%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--m-primary) 45%, transparent);
 	font-family: var(--sl-font-mono);
 }
 .sl-steps > li::after {
@@ -350,7 +403,7 @@ starlight-file-tree {
 /* ---------- Página inicial (hero) ---------- */
 [data-has-hero] .page {
 	background:
-		radial-gradient(ellipse 60rem 28rem at 50% -8rem, color-mix(in oklch, var(--m-primary) 16%, transparent), transparent 70%),
+		radial-gradient(ellipse 60rem 28rem at 50% -8rem, color-mix(in oklab, var(--m-primary) 16%, transparent), transparent 70%),
 		var(--m-bg);
 }
 [data-has-hero] header.header {
@@ -364,7 +417,7 @@ starlight-file-tree {
 	font-weight: 700;
 	letter-spacing: -0.035em;
 	line-height: 1.08;
-	background: linear-gradient(180deg, var(--sl-color-white) 30%, color-mix(in oklch, var(--sl-color-white) 60%, var(--m-bg)));
+	background: linear-gradient(180deg, var(--sl-color-white) 30%, color-mix(in oklab, var(--sl-color-white) 60%, var(--m-bg)));
 	-webkit-background-clip: text;
 	background-clip: text;
 	color: transparent;
@@ -412,7 +465,7 @@ starlight-file-tree {
 	transition: border-color 0.15s;
 }
 .pagination-links a:hover {
-	border-color: color-mix(in oklch, var(--m-primary) 55%, var(--m-border));
+	border-color: color-mix(in oklab, var(--m-primary) 55%, var(--m-border));
 }
 .pagination-links .link-title {
 	color: var(--sl-color-white);
