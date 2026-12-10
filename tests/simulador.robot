@@ -1,0 +1,104 @@
+*** Settings ***
+Documentation     E1: simulador de mainframe, exercitado pela Mainframe3270 + ws3270.
+Library           Mainframe3270    visible=${False}    run_on_failure_keyword=None
+Resource          resources/comum.resource
+Test Teardown     Close All Connections
+
+*** Test Cases ***
+Simulador Aceita Conexao Na Porta Configurada
+    [Tags]    E1-H1
+    Porta Deve Aceitar Conexao    ${HOST_SIM}    ${PORTA_SIM}
+
+Simulador Recusa Conexao De Fora Do Localhost
+    [Tags]    E1-H1
+    ${ip}=    Ip Local Fora Do Loopback
+    Skip If    '${ip}' == ''    Máquina sem interface de rede fora do loopback
+    Porta Nao Deve Aceitar Conexao    ${ip}    ${PORTA_SIM}
+
+Mainframe3270 Conecta E Le Tela De Login
+    [Tags]    E1-H2
+    Conectar Ao Simulador
+    Page Should Contain String    SISTEMA DE TESTES - LOGIN
+    Page Should Contain String    USUARIO:
+
+Senha Digitada Nao Aparece Na Tela
+    [Tags]    E1-H2
+    Conectar Ao Simulador
+    Write Bare In Position    ${SENHA_SIM}    11    20
+    Page Should Not Contain String    ${SENHA_SIM}
+
+Credencial Invalida Exibe Erro Na Linha 24
+    [Tags]    E1-H2
+    Conectar Ao Simulador
+    Fazer Login No Simulador    ${USUARIO_SIM}    ERRADA
+    ${msg}=    Read    24    2    78
+    Should Contain    ${msg}    USUARIO OU SENHA INVALIDOS
+
+Login Valido Leva Ao Menu
+    [Tags]    E1-H3
+    Conectar E Logar
+    Page Should Contain String    MENU PRINCIPAL
+
+PF3 No Menu Volta Ao Login
+    [Tags]    E1-H3
+    Conectar E Logar
+    Send PF    3
+    Page Should Contain String    SISTEMA DE TESTES - LOGIN
+
+Opcao Invalida Exibe Erro
+    [Tags]    E1-H3
+    Conectar E Logar
+    Escolher Opcao Do Menu    9
+    ${msg}=    Read    24    2    78
+    Should Contain    ${msg}    OPCAO INVALIDA
+
+Conta Inexistente Exibe Mensagem
+    [Tags]    E1-H4
+    Abrir Consulta
+    Consultar Conta No Simulador    0001    0000000
+    ${msg}=    Read    24    2    78
+    Should Contain    ${msg}    CONTA NAO ENCONTRADA
+
+Conta Valida Exibe Dados Da Conta
+    [Tags]    E1-H4
+    Abrir Consulta
+    Consultar Conta No Simulador    0001    1234567
+    Page Should Contain String    MARIA DA SILVA TESTE
+    Page Should Contain String    1.234,56
+
+PF3 Na Consulta Volta Ao Menu
+    [Tags]    E1-H4
+    Abrir Consulta
+    Send PF    3
+    Page Should Contain String    MENU PRINCIPAL
+
+*** Keywords ***
+Conectar Ao Simulador
+    Open Connection    ${HOST_SIM}    port=${PORTA_SIM}
+    Wait Field Detected
+
+Fazer Login No Simulador
+    [Arguments]    ${usuario}    ${senha}
+    Write Bare In Position    ${usuario}    10    20
+    Write Bare In Position    ${senha}      11    20
+    Send Enter
+
+Conectar E Logar
+    Conectar Ao Simulador
+    Fazer Login No Simulador    ${USUARIO_SIM}    ${SENHA_SIM}
+
+Escolher Opcao Do Menu
+    [Arguments]    ${opcao}
+    Write Bare In Position    ${opcao}    20    13
+    Send Enter
+
+Abrir Consulta
+    Conectar E Logar
+    Escolher Opcao Do Menu    1
+    Page Should Contain String    CONSULTA DE CONTA
+
+Consultar Conta No Simulador
+    [Arguments]    ${agencia}    ${conta}
+    Write Bare In Position    ${agencia}    8    20
+    Write Bare In Position    ${conta}      9    20
+    Send Enter
