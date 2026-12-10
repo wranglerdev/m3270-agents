@@ -3,6 +3,9 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
+	// GitHub Pages: https://wranglerdev.github.io/m3270-agents/
+	site: 'https://wranglerdev.github.io',
+	base: '/m3270-agents',
 	integrations: [
 		starlight({
 			title: 'm3270-agents',

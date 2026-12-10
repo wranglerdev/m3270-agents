@@ -21,4 +21,4 @@ Analista ⇄ Copilot ──terminal──▶ m3270 (CLI) ──named pipe──�
 - Não usa MCP ([ADR-0002](https://github.com/wranglerdev/m3270-agents/blob/main/adrs/00-transversal/0002-sem-mcp-interface-via-terminal.md)).
 - Não roda sem supervisão: o analista aprova cada comando ([ADR-0008](https://github.com/wranglerdev/m3270-agents/blob/main/adrs/E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md)).
 
-Comece pelo [guia rápido](/guia-rapido/).
+Comece pelo [guia rápido](guia-rapido/).
