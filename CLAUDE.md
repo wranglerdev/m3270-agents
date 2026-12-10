@@ -1,4 +1,8 @@
-# CLAUDE.md: m3270-agents
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## m3270-agents
 
 Permite que o **GitHub Copilot (modo agente, VS Code)** crie testes automatizados de aplicações mainframe 3270/COBOL em **Robot Framework + Mainframe3270**, sempre com um humano supervisionando. Ambiente-alvo: estação Windows corporativa de banco.
 
@@ -93,6 +97,25 @@ python -m venv .venv && .venv\Scripts\python -m pip install -r requirements.txt 
 ```
 
 A suíte `tests/` põe `tools/wc3270` no `PATH` e sobe o simulador na porta 3271 sozinha.
+
+**Um teste só:** sempre aponte para a pasta `tests` (o `Suite Setup` que sobe o simulador está em `tests/__init__.robot`; rodar `tests/cli.robot` direto pula esse setup) e filtre:
+
+```bash
+.venv\Scripts\python -m robot --outputdir results --suite cli tests                 # um arquivo
+.venv\Scripts\python -m robot --outputdir results --test "*Nome do caso*" tests     # um caso
+.venv\Scripts\python -m robot --outputdir results --include E3-H2 tests             # uma história (tags = id da história)
+```
+
+**Site de documentação** (`docs/`, Node): `npm ci`, depois `npm run dev` ou `npm run build`. Os dois rodam antes `scripts/gerar_referencia.py`, que precisa do `requirements.txt` instalado no Python do `PATH`. `docs/src/data/*.json` é gerado e não é versionado. O CI (`docs.yml`) publica no GitHub Pages a partir da `main`.
+
+Se o `robot` quebrar com `unknown encoding: utf-8:surrogateescape`, rode antes `$env:PYTHONIOENCODING = 'utf-8'` (o Robot não aceita o sufixo do tratador de erro).
+
+## Como a CLI e a sessão se encaixam
+
+- `m3270 start` gera um `authkey` aleatório em `.m3270/` (na pasta atual, não versionada) e sobe `python -m robot sessao/sessao.robot` em subprocesso. O console vai para `.m3270/robot.log` e os resultados para `.m3270/resultados/`.
+- `sessao.robot` abre a conexão com a Mainframe3270 e chama `Aguardar Comandos`. A `SessaoViva.py` escuta um named pipe `m3270-<usuário>-<sha1 da pasta>` (`multiprocessing.connection`, `AF_PIPE`, autenticado pelo `authkey`), por isso existe uma sessão por usuário e por pasta de trabalho.
+- Cada `kw` vira `BuiltIn().run_keyword(nome, *args)` com os argumentos **sem resolver**: o Robot resolve `%{VAR}`, e o log e o diário guardam só a referência. Os passos que dão PASS entram no diário, que o `steps` devolve; a CLI só formata (régua, `${SPACE}`/`${EMPTY}`).
+- A sessão encerra sozinha depois de 900 s ociosa: uma thread vigia o tempo e manda `stop` pelo próprio pipe.
 
 ## Fluxo de trabalho
 
