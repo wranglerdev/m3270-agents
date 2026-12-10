@@ -1,6 +1,6 @@
 # E1: Simulador de mainframe
 
-**Status:** Pendente · **Depende de:** E0 · **ADR:** [0005](../adrs/E1-simulador/0005-simulador-tn3270-proprio-em-stdlib.md)
+**Status:** Concluído · **Depende de:** E0 · **ADR:** [0005](../adrs/E1-simulador/0005-simulador-tn3270-proprio-em-stdlib.md)
 
 **Objetivo:** host TN3270 local e determinístico, para três usos:
 1. fixture da suíte do projeto;
@@ -17,7 +17,7 @@
 ---
 
 ### E1-H1: Simulador sobe e desce pela suíte
-**Status:** Pendente
+**Status:** Concluído
 `python -m simulador [--port N]` sobe o servidor. `tests/__init__.robot` sobe o simulador no Suite Setup e derruba no Suite Teardown, via `Library Process`.
 
 **Critérios de aceite:**
@@ -25,7 +25,7 @@
 - `tests/simulador.robot` › Simulador Recusa Conexao De Fora Do Localhost *(bind só em 127.0.0.1)*
 
 ### E1-H2: Tela de LOGIN
-**Status:** Pendente
+**Status:** Concluído
 Negociação TN3270 + tela `LOGIN` com campos usuário e senha (senha não exibível). A Mainframe3270 conecta e lê a tela.
 
 **Critérios de aceite:**
@@ -34,7 +34,7 @@ Negociação TN3270 + tela `LOGIN` com campos usuário e senha (senha não exib�
 - `tests/simulador.robot` › Credencial Invalida Exibe Erro Na Linha 24
 
 ### E1-H3: Tela de MENU
-**Status:** Pendente
+**Status:** Concluído
 Credencial de teste → `MENU`. Opção `1` → `CONSULTA`. `PF3` → volta para `LOGIN`.
 
 **Critérios de aceite:**
@@ -43,7 +43,7 @@ Credencial de teste → `MENU`. Opção `1` → `CONSULTA`. `PF3` → volta para
 - `tests/simulador.robot` › Opcao Invalida Exibe Erro
 
 ### E1-H4: Tela de CONSULTA de conta
-**Status:** Pendente
+**Status:** Concluído
 Campos agência e conta. Conta `0000000` → `CONTA NAO ENCONTRADA` na linha 24. Conta válida → dados fixos de teste (sem dados reais).
 
 **Critérios de aceite:**
@@ -52,11 +52,13 @@ Campos agência e conta. Conta `0000000` → `CONTA NAO ENCONTRADA` na linha 24.
 - `tests/simulador.robot` › PF3 Na Consulta Volta Ao Menu
 
 ### E1-H5: Uso visual no wc3270
-**Status:** Pendente
+**Status:** Concluído
 Documentar como abrir o simulador no `wc3270` e navegar à mão. Teste manual, registrado no `simulador/README.md`.
 
+> Validado em 2026-12-09: a suíte `tests/simulador.robot` com `visible=${True}` navega pelo `wc3270` 4.5ga6 (via `-scriptport` em `127.0.0.1`) do LOGIN até a CONSULTA.
+
 **Critérios de aceite:**
-- [ ] `wc3270 127.0.0.1:3270` exibe o LOGIN, aceita digitação e navega até a CONSULTA.
+- [x] `wc3270 127.0.0.1:3270` exibe o LOGIN, aceita digitação e navega até a CONSULTA.
 
 ---
 
