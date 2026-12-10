@@ -31,7 +31,7 @@ Analista ⇄ Copilot (modo agente, VS Code)
 |---|---|---|---|
 | [E0: Spike](E0-spike.md) | Validar as premissas na estação corporativa real | — | Em andamento (validação local feita; falta a estação corporativa) |
 | [E1: Simulador](E1-simulador.md) | Host TN3270 local com as telas de exemplo | E0 | Concluído |
-| [E2: Suíte de exemplo](E2-suite-exemplo.md) | Suíte de referência de Robot + Mainframe3270 | E1 | Pendente |
+| [E2: Suíte de exemplo](E2-suite-exemplo.md) | Suíte de referência de Robot + Mainframe3270 | E1 | Concluído |
 | [E3: Sessão viva + CLI](E3-sessao-cli.md) | `m3270`: explorar telas pelo terminal | E1 | Pendente |
 | [E4: Copilot](E4-copilot.md) | Instruções, agente e prompt para o fluxo supervisionado | E2, E3 | Pendente |
 | [E5: Documentação](E5-documentacao.md) | Site Astro com referência gerada | E3 | Pendente |

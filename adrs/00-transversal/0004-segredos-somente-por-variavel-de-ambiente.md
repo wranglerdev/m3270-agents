@@ -19,3 +19,4 @@ Os testes fazem login no mainframe. Num banco, logs são auditados e retidos, e 
 ## Consequências
 - Zero código de proteção. A regra é de uso e fica garantida por testes em `tests/seguranca.robot`.
 - Depende de a tela não ecoar o campo de senha (campo não exibível), a validar no E0-H5.
+- **Nunca atribuir um segredo a uma variável do Robot** (`${x}=    Get Environment Variable    HML_SENHA`): o Robot loga a atribuição (`${x} = valor`) em nível INFO. Achado no E2 e coberto por `tests/exemplo.robot › Output Da Suite De Exemplo Nao Contem A Senha`. Para checar se existe, use uma expressão que devolva só booleano.
