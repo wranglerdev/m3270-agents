@@ -1,0 +1,121 @@
+*** Settings ***
+Documentation     E3: CLI m3270 + sessão Robot viva.
+Resource          resources/cli.resource
+Test Teardown     Parar Sessao Se Ativa
+
+*** Test Cases ***
+Start Conecta Ao Simulador E Retorna
+    [Tags]    E3-H1
+    Create Directory    ${DIR_SESSAO}
+    ${r}=    M3270    start    --port    ${PORTA_SIM}
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    Sessão iniciada
+
+Start Com Sessao Ja Ativa Falha Com Mensagem Clara
+    [Tags]    E3-H1
+    Iniciar Sessao
+    ${r}=    M3270    start    --port    ${PORTA_SIM}
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    já existe uma sessão ativa
+
+Start Com Host Inacessivel Falha Dentro Do Timeout
+    [Tags]    E3-H1
+    Create Directory    ${DIR_SESSAO}
+    ${r}=    M3270    start    --port    1    --timeout    5
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    Não foi possível iniciar a sessão
+
+Stop Encerra A Sessao E Gera Log
+    [Tags]    E3-H1
+    Iniciar Sessao
+    ${r}=    M3270    stop
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    log.html
+    File Should Exist    ${DIR_SESSAO}${/}.m3270${/}resultados${/}log.html
+    ${r}=    M3270    screen
+    Deve Falhar    ${r}
+
+Comando Sem Sessao Ativa Orienta A Rodar Start
+    [Tags]    E3-H1
+    Create Directory    ${DIR_SESSAO}
+    ${r}=    M3270    screen
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    m3270 start
+
+Screen Mostra A Tela De Login Com Regua
+    [Tags]    E3-H2
+    Iniciar Sessao
+    ${r}=    M3270    screen
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    ${SPACE * 3}|12345678901234567890
+    Should Contain    ${r.stdout}    10 |${SPACE * 9}USUARIO:
+    Should Contain    ${r.stdout}    SISTEMA DE TESTES - LOGIN
+
+Screen Informa A Posicao Do Cursor
+    [Tags]    E3-H2
+    Iniciar Sessao
+    ${r}=    M3270    screen
+    Should Contain    ${r.stdout}    Cursor: linha 10, coluna 20
+
+Kw Executa Keyword E Retorna PASS Com A Tela
+    [Tags]    E3-H3
+    Iniciar Sessao
+    ${r}=    M3270    kw    Write Bare In Position    TESTE01    10    20
+    Deve Passar    ${r}
+    Should Start With    ${r.stdout}    PASS
+    Should Contain    ${r.stdout}    10 |${SPACE * 9}USUARIO:  TESTE01
+
+Kw Com Keyword Que Falha Retorna FAIL E Mantem Sessao
+    [Tags]    E3-H3
+    Iniciar Sessao
+    ${r}=    M3270    kw    Page Should Contain String    TEXTO QUE NAO EXISTE
+    Deve Falhar    ${r}
+    Should Start With    ${r.stdout}    FAIL
+    ${r}=    M3270    screen
+    Deve Passar    ${r}
+
+Kw Com Keyword Inexistente Retorna FAIL
+    [Tags]    E3-H3
+    Iniciar Sessao
+    ${r}=    M3270    kw    Keyword Que Nao Existe
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    No keyword with name
+
+Kw Converte Argumentos Numericos Como O Robot
+    [Tags]    E3-H3
+    Iniciar Sessao
+    ${r}=    M3270    kw    Move Cursor To    11    20
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    Cursor: linha 11, coluna 20
+
+Steps Lista Somente Passos Bem Sucedidos
+    [Tags]    E3-H4
+    Iniciar Sessao
+    M3270    kw    Write Bare In Position    TESTE01    10    20
+    M3270    kw    Page Should Contain String    TEXTO QUE NAO EXISTE
+    ${r}=    M3270    steps
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    ${SPACE * 4}Write Bare In Position${SPACE * 4}TESTE01${SPACE * 4}10${SPACE * 4}20
+    Should Not Contain    ${r.stdout}    TEXTO QUE NAO EXISTE
+
+Steps Gera Linhas Robot Validas
+    [Tags]    E3-H4
+    Iniciar Sessao
+    M3270    kw    Write Bare In Position    ${USUARIO_SIM}    10    20
+    M3270    kw    Write Bare In Position    ${SENHA_SIM}    11    20
+    M3270    kw    Send Enter
+    M3270    kw    Page Should Contain String    MENU PRINCIPAL
+    ${r}=    M3270    steps
+    Deve Passar    ${r}
+    ${suite}=    Catenate    SEPARATOR=\n
+    ...    *** Settings ***
+    ...    Library${SPACE * 4}Mainframe3270${SPACE * 4}visible=\${False}
+    ...    Suite Setup${SPACE * 4}Open Connection${SPACE * 4}${HOST_SIM}${SPACE * 4}port=${PORTA_SIM}
+    ...    Suite Teardown${SPACE * 4}Close All Connections
+    ...    *** Test Cases ***
+    ...    Gerado Pelo Steps
+    ...    ${r.stdout}
+    Create File    ${DIR_SESSAO}${/}gerado.robot    ${suite}
+    ${g}=    Run Process    ${PYTHON}    -m    robot    --outputdir    ${OUTPUT DIR}${/}gerado
+    ...    ${DIR_SESSAO}${/}gerado.robot    stderr=STDOUT
+    Should Be Equal As Integers    ${g.rc}    0    ${g.stdout}

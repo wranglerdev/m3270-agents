@@ -1,0 +1,192 @@
+"""m3270: explora telas 3270 pelo terminal, numa sessão Robot viva (ADR-0006, ADR-0007).
+
+Comandos:
+  start   sobe a sessão (Robot + Mainframe3270) e conecta ao host
+  screen  mostra a tela atual com régua e cursor
+  kw      executa uma keyword do Robot na sessão (ex.: kw "Send Enter")
+  steps   imprime os passos bem-sucedidos como linhas .robot
+  stop    encerra a sessão e informa o log.html da exploração
+
+Segredos: use '%{VAR}' (aspas simples no PowerShell). O valor nunca aparece no steps nem no log.
+"""
+import argparse
+import getpass
+import hashlib
+import os
+import re
+import secrets
+import subprocess
+import sys
+import time
+from multiprocessing.connection import Client
+
+RAIZ = os.path.dirname(os.path.abspath(__file__))
+SUITE_SESSAO = os.path.join(RAIZ, "sessao", "sessao.robot")
+PREFIXO_PIPE = "\\\\.\\pipe\\"
+COLS = 80
+
+
+def nome_pipe(pasta):
+    """Um pipe por usuário e pasta de trabalho."""
+    pasta = os.path.abspath(pasta).lower().encode("utf-8")
+    return "m3270-%s-%s" % (getpass.getuser(), hashlib.sha1(pasta).hexdigest()[:8])
+
+
+def endereco_pipe(pasta):
+    return PREFIXO_PIPE + nome_pipe(pasta)
+
+
+def pasta_estado():
+    return os.path.join(os.getcwd(), ".m3270")
+
+
+def enviar(pedido):
+    """Envia um pedido à sessão. Retorna a resposta, ou None se não houver sessão ativa."""
+    try:
+        with open(os.path.join(pasta_estado(), "authkey"), "rb") as f:
+            authkey = f.read()
+        with Client(endereco_pipe(os.getcwd()), family="AF_PIPE", authkey=authkey) as c:
+            c.send(pedido)
+            return c.recv()
+    except (OSError, EOFError):
+        return None
+
+
+def formatar_tela(resposta):
+    if resposta.get("tela") is None:
+        return "(tela indisponível: %s)" % resposta.get("erro_tela", "")
+    texto = resposta["tela"]
+    dezenas = "".join(str(c // 10 % 10) if c % 10 == 0 else " " for c in range(1, COLS + 1))
+    unidades = "".join(str(c % 10) for c in range(1, COLS + 1))
+    linhas = ["   |" + dezenas, "   |" + unidades]
+    linhas += ["%2d |%s" % (n, texto[i:i + COLS])
+               for n, i in enumerate(range(0, len(texto), COLS), 1)]
+    linhas.append("Cursor: linha %d, coluna %d" % tuple(resposta["cursor"]))
+    return "\n".join(linhas)
+
+
+def escapar(arg):
+    """Argumento → célula .robot (espaços significativos viram ${SPACE})."""
+    if arg == "":
+        return "${EMPTY}"
+    arg = re.sub(r" (?= )", "${SPACE}", arg)
+    if arg.startswith(" "):
+        arg = "${SPACE}" + arg[1:]
+    if arg.endswith(" "):
+        arg = arg[:-1] + "${SPACE}"
+    return arg
+
+
+def sem_sessao():
+    print("Nenhuma sessão ativa nesta pasta. Rode: m3270 start --host <host> [--port <porta>]")
+    return 1
+
+
+def cmd_start(a):
+    if enviar({"cmd": "ping"}) is not None:
+        print("Erro: já existe uma sessão ativa nesta pasta. Rode 'm3270 stop' antes.")
+        return 1
+    estado = pasta_estado()
+    resultados = os.path.join(estado, "resultados")
+    os.makedirs(resultados, exist_ok=True)
+    for arquivo in ("log.html", "output.xml", "report.html"):
+        if os.path.exists(os.path.join(resultados, arquivo)):
+            os.remove(os.path.join(resultados, arquivo))
+    authkey = os.path.join(estado, "authkey")
+    with open(authkey, "wb") as f:
+        f.write(secrets.token_bytes(32))
+    variaveis = {"HOST": a.host, "PORTA": a.port, "VISIVEL": a.visible, "TIMEOUT": a.timeout,
+                 "PIPE": nome_pipe(os.getcwd()), "AUTHKEY": authkey, "OCIOSO": a.ocioso}
+    comando = [sys.executable, "-m", "robot", "--outputdir", resultados]
+    for nome, valor in variaveis.items():
+        comando += ["--variable", "%s:%s" % (nome, valor)]
+    comando.append(SUITE_SESSAO)
+    log_console = open(os.path.join(estado, "robot.log"), "w")
+    processo = subprocess.Popen(
+        comando, stdout=log_console, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+        creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
+    limite = time.time() + a.timeout + 30
+    while time.time() < limite:
+        if processo.poll() is not None:
+            break
+        if enviar({"cmd": "ping"}) is not None:
+            print("Sessão iniciada em %s:%s. Próximo passo: m3270 screen" % (a.host, a.port))
+            return 0
+        time.sleep(0.3)
+    if processo.poll() is None:
+        processo.kill()
+    log_console.close()
+    with open(os.path.join(estado, "robot.log"), errors="replace") as f:
+        detalhes = f.read()[-2000:]
+    print("Erro: Não foi possível iniciar a sessão em %s:%s.\n%s" % (a.host, a.port, detalhes))
+    return 1
+
+
+def cmd_screen(a):
+    resposta = enviar({"cmd": "screen"})
+    if resposta is None:
+        return sem_sessao()
+    print(formatar_tela(resposta))
+    return 0 if resposta.get("tela") is not None else 1
+
+
+def cmd_kw(a):
+    resposta = enviar({"cmd": "kw", "nome": a.nome, "args": a.args})
+    if resposta is None:
+        return sem_sessao()
+    if resposta["status"] == "PASS":
+        retorno = resposta.get("retorno")
+        print("PASS" + ("  retorno: %s" % retorno if retorno is not None else ""))
+    else:
+        print("FAIL: %s" % resposta.get("mensagem"))
+    print(formatar_tela(resposta))
+    return 0 if resposta["status"] == "PASS" else 1
+
+
+def cmd_steps(a):
+    resposta = enviar({"cmd": "steps"})
+    if resposta is None:
+        return sem_sessao()
+    for passo in resposta["passos"]:
+        print("    " + "    ".join(escapar(p) for p in passo))
+    return 0
+
+
+def cmd_stop(a):
+    if enviar({"cmd": "stop"}) is None:
+        return sem_sessao()
+    log = os.path.join(pasta_estado(), "resultados", "log.html")
+    limite = time.time() + 60
+    while not os.path.exists(log) and time.time() < limite:
+        time.sleep(0.3)
+    print("Sessão encerrada. Log da exploração: %s" % log)
+    return 0
+
+
+def main(argv=None):
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(prog="m3270", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="comando", required=True)
+    p = sub.add_parser("start", help="sobe a sessão e conecta ao host")
+    p.add_argument("--host", default="127.0.0.1", help="host (TLS: L:host). Padrão: simulador")
+    p.add_argument("--port", type=int, default=3270, help="porta (padrão: 3270)")
+    p.add_argument("--visible", action="store_true", help="abre o wc3270 para acompanhar a tela")
+    p.add_argument("--timeout", type=int, default=30, help="segundos para conectar (padrão: 30)")
+    p.add_argument("--ocioso", type=int, default=900,
+                   help="encerra após N segundos sem comandos (padrão: 900)")
+    p.set_defaults(func=cmd_start)
+    sub.add_parser("screen", help="mostra a tela atual com régua e cursor").set_defaults(func=cmd_screen)
+    p = sub.add_parser("kw", help="executa uma keyword do Robot na sessão")
+    p.add_argument("nome", help='nome da keyword, ex.: "Write Bare In Position"')
+    p.add_argument("args", nargs=argparse.REMAINDER, help="argumentos da keyword (segredos como %%{VAR})")
+    p.set_defaults(func=cmd_kw)
+    sub.add_parser("steps", help="passos bem-sucedidos como linhas .robot").set_defaults(func=cmd_steps)
+    sub.add_parser("stop", help="encerra a sessão").set_defaults(func=cmd_stop)
+    a = parser.parse_args(argv)
+    return a.func(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
