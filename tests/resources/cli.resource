@@ -50,3 +50,11 @@ Caminho Robot
     [Arguments]    ${relativo}
     ${caminho}=    Evaluate    os.path.abspath(os.path.join(r'''${RAIZ}''', r'''${relativo}''')).replace(os.sep, '/')    modules=os
     RETURN    ${caminho}
+
+Rodar Exemplo Em
+    [Documentation]    Roda suites/consulta_conta.robot contra o simulador; devolve o caminho do output.xml.
+    [Arguments]    ${pasta}    @{extras}
+    Run Process    ${PYTHON}    -m    robot    --outputdir    ${pasta}    --variable    PORTA:${PORTA_SIM}
+    ...    @{extras}    ${RAIZ}${/}suites${/}consulta_conta.robot
+    ...    env:HML_USUARIO=${USUARIO_SIM}    env:HML_SENHA=${SENHA_SIM}    stderr=STDOUT
+    RETURN    ${pasta}${/}output.xml

@@ -32,6 +32,13 @@ Suite Sem Credenciais Falha Com Mensagem Clara
     Should Not Be Equal As Integers    ${r.rc}    0
     Should Contain    ${r.stdout}    Defina HML_USUARIO e HML_SENHA
 
+Falha Da Suite De Exemplo Registra A Tela No Output
+    [Tags]    E11-H1
+    ${r}=    Rodar Suite De Exemplo    --variable    MSG_CONTA_INEXISTENTE:MENSAGEM QUE NAO EXISTE
+    Should Not Be Equal As Integers    ${r.rc}    0    ${r.stdout}
+    ${xml}=    Get File    ${OUTPUT DIR}${/}exemplo${/}output.xml
+    Should Contain    ${xml}    AGENCIA:${SPACE * 2}0001
+
 *** Keywords ***
 Rodar Suite De Exemplo
     [Arguments]    @{extras}

@@ -78,3 +78,44 @@ def formatar_suite(nome, passos, efetivacoes, host, porta, extra):
         "variaveis": "\n".join(variaveis), "nome": nome, "passos": "\n".join(corpo),
         "tag": "altera-dados" if efetivacoes else "somente-leitura",
         "extra": "    extra_args=${EXTRA}" if extra.split() else ""}
+
+
+def resumir_resultado(caminho):
+    """output.xml → (texto para o agente, número de falhas). Lê com a API do Robot."""
+    from robot.api import ExecutionResult
+    suite = ExecutionResult(caminho).suite
+    testes = list(suite.all_tests)
+    contagem = {s: sum(1 for t in testes if t.status == s) for s in ("PASS", "FAIL", "SKIP")}
+    linhas = ["Suíte: %s" % suite.name, "%d teste%s: %d PASS, %d FAIL, %d SKIP" % (
+        len(testes), "" if len(testes) == 1 else "s", contagem["PASS"], contagem["FAIL"],
+        contagem["SKIP"])]
+    for teste in (t for t in testes if t.status == "FAIL"):
+        linhas += ["", "FAIL  %s" % teste.name, "      Mensagem: %s" % teste.message,
+                   "      Keyword:  %s" % " > ".join(_caminho_da_falha(teste.body))]
+        tela = _tela_registrada(teste)
+        if tela:
+            linhas += ["      Tela na falha:", formatar_tela(tela)]
+        else:
+            linhas.append("      Tela na falha: (não registrada; use "
+                          "'Test Teardown    Registrar Tela Se Falhou')")
+    return "\n".join(linhas), contagem["FAIL"]
+
+
+def _caminho_da_falha(corpo):
+    for item in corpo:
+        if getattr(item, "status", None) == "FAIL":
+            nome = getattr(item, "name", None) or item.type
+            return [nome] + _caminho_da_falha(getattr(item, "body", []))
+    return []
+
+
+def _tela_registrada(teste):
+    """Maior mensagem logada dentro de uma keyword "Registrar Tela" (o Log da tela inteira)."""
+    def mensagens(item, dentro):
+        dentro = dentro or getattr(item, "name", "") == "Registrar Tela"
+        if getattr(item, "type", "") == "MESSAGE":
+            return [item.message] if dentro else []
+        return [m for filho in getattr(item, "body", []) for m in mensagens(filho, dentro)]
+    itens = list(teste.body) + ([teste.teardown] if teste.teardown else [])
+    candidatas = [m for item in itens for m in mensagens(item, False)]
+    return max(candidatas, key=len) if candidatas else None

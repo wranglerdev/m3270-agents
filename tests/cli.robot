@@ -393,6 +393,35 @@ Steps Desde Fora Do Intervalo Falha Com Mensagem Clara
     Deve Falhar    ${r}
     Should Contain    ${r.stdout}    fora do intervalo
 
+Resultado Resume Suite Que Passou
+    [Tags]    E11-H2
+    Create Directory    ${DIR_SESSAO}
+    ${xml}=    Rodar Exemplo Em    ${OUTPUT DIR}${/}resultado-ok
+    ${r}=    M3270    resultado    ${xml}
+    Deve Passar    ${r}
+    Should Contain    ${r.stdout}    1 teste: 1 PASS, 0 FAIL, 0 SKIP
+
+Resultado Mostra Falha Com Keyword E Tela
+    [Tags]    E11-H2
+    Create Directory    ${DIR_SESSAO}
+    ${xml}=    Rodar Exemplo Em    ${OUTPUT DIR}${/}resultado-falha
+    ...    --variable    MSG_CONTA_INEXISTENTE:MENSAGEM QUE NAO EXISTE
+    ${r}=    M3270    resultado    ${xml}
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    1 teste: 0 PASS, 1 FAIL, 0 SKIP
+    Should Contain    ${r.stdout}    FAIL${SPACE * 2}Consulta De Conta Inexistente Exibe Mensagem
+    Should Contain    ${r.stdout}    Mensagem Deve Ser > Should Contain
+    Should Contain    ${r.stdout}    MENSAGEM QUE NAO EXISTE
+    Should Contain    ${r.stdout}    ${SPACE * 3}|12345678901234567890
+    Should Contain    ${r.stdout}    AGENCIA:${SPACE * 2}0001
+
+Resultado Sem Output Xml Falha Com Mensagem Clara
+    [Tags]    E11-H2
+    Create Directory    ${DIR_SESSAO}
+    ${r}=    M3270    resultado    ${DIR_SESSAO}${/}nao-existe.xml
+    Deve Falhar    ${r}
+    Should Contain    ${r.stdout}    não encontrado
+
 *** Keywords ***
 Linhas Do Steps Devem Rodar Como Suite
     [Arguments]    ${passos}

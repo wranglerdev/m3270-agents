@@ -7,6 +7,9 @@ Comandos:
   steps   imprime os passos bem-sucedidos como linhas .robot
   stop    encerra a sessão e informa o log.html da exploração
 
+Diagnóstico (não precisa de sessão):
+  resultado resume um output.xml: falhas, keyword que falhou e tela na falha
+
 Ações (digitam na tela; gravam keywords da Mainframe3270 no diário):
   fill      escreve num campo, pela ref do fields ou por linha,coluna
   press     tecla AID (enter, clear, pf1..pf24, pa1..pa3) e espera a resposta
@@ -29,7 +32,7 @@ import sys
 import time
 from multiprocessing.connection import Client
 
-from m3270_formato import formatar_suite, formatar_tela, linha_robot
+from m3270_formato import formatar_suite, formatar_tela, linha_robot, resumir_resultado
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 SUITE_SESSAO = os.path.join(RAIZ, "sessao", "sessao.robot")
@@ -224,6 +227,16 @@ def cmd_keywords(a):
     return 0
 
 
+def cmd_resultado(a):
+    if not os.path.isfile(a.output):
+        print("Erro: %s não encontrado. Rode a suíte com --outputdir ou passe o caminho do "
+              "output.xml." % a.output)
+        return 1
+    texto, falhas = resumir_resultado(a.output)
+    print(texto)
+    return 1 if falhas else 0
+
+
 def cmd_stop(a):
     if enviar({"cmd": "stop"}) is None:
         return sem_sessao()
@@ -277,6 +290,10 @@ def main(argv=None):
     p = sub.add_parser("history", help="comandos da sessão, inclusive os que falharam")
     p.add_argument("-n", type=int, default=0, help="só os últimos N")
     p.set_defaults(func=cmd_history)
+    p = sub.add_parser("resultado", help="resume um output.xml: falhas, keyword e tela na falha")
+    p.add_argument("output", nargs="?", default=os.path.join("results", "output.xml"),
+                   help="caminho do output.xml (padrão: results/output.xml)")
+    p.set_defaults(func=cmd_resultado)
     p = sub.add_parser("keywords", help="keywords disponíveis na sessão, com argumentos")
     p.add_argument("filtro", nargs="?", default="", help="só as que contêm este texto")
     p.set_defaults(func=cmd_keywords)

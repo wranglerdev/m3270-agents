@@ -18,6 +18,16 @@ Abrir Sessao
 Fechar Sessao
     Close All Connections
 
+Registrar Tela Se Falhou
+    [Documentation]    Test Teardown das suítes: se o teste falhou, loga a tela em texto.
+    ...                Campo não exibível (senha) não aparece no Read All Screen.
+    Run Keyword If Test Failed    Registrar Tela
+
+Registrar Tela
+    [Documentation]    Loga a tela em texto (lida pelo `m3270 resultado`).
+    ${tela}=    Read All Screen
+    Log    ${tela}
+
 Credenciais Devem Estar Definidas
     [Documentation]    Verifica sem ler o valor para uma variável do Robot (ela iria para o log).
     ${definidas}=    Evaluate    all(os.environ.get(n) for n in ('HML_USUARIO', 'HML_SENHA'))    modules=os

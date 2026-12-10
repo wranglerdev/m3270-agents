@@ -90,3 +90,27 @@ Steps Suite Usa Referencia De Segredo E Nunca O Valor
     Deve Passar    ${r}
     Should Contain    ${r.stdout}    \%{HML_SENHA}
     Should Not Contain    ${r.stdout}    ${SEGREDO_CURTO}    Segredo vazou no steps --suite    values=False
+
+Tela Registrada Na Falha Nao Contem A Senha
+    [Documentation]    Falha com a senha digitada no campo oculto: a tela registrada não pode trazê-la.
+    [Tags]    E11-H1
+    Create Directory    ${DIR_SESSAO}
+    ${ambiente}=    Caminho Robot    suites/resources/ambiente.resource
+    ${suite}=    Catenate    SEPARATOR=\n
+    ...    *** Settings ***
+    ...    Resource${SPACE * 4}${ambiente}
+    ...    Suite Setup${SPACE * 4}Abrir Sessao
+    ...    Suite Teardown${SPACE * 4}Fechar Sessao
+    ...    Test Teardown${SPACE * 4}Registrar Tela Se Falhou
+    ...    *** Test Cases ***
+    ...    Falha Com Senha Digitada
+    ...    ${SPACE * 4}Write Bare In Position${SPACE * 4}\%{HML_SENHA}${SPACE * 4}11${SPACE * 4}20
+    ...    ${SPACE * 4}Should Be Equal${SPACE * 4}A${SPACE * 4}B
+    Create File    ${DIR_SESSAO}${/}falha_senha.robot    ${suite}
+    ${r}=    Run Process    ${PYTHON}    -m    robot    --outputdir    ${OUTPUT DIR}${/}falha-senha
+    ...    --variable    PORTA:${PORTA_SIM}    ${DIR_SESSAO}${/}falha_senha.robot
+    ...    env:HML_USUARIO=${USUARIO_SIM}    env:HML_SENHA=${SEGREDO_CURTO}    stderr=STDOUT
+    Should Not Be Equal As Integers    ${r.rc}    0    ${r.stdout}
+    ${xml}=    Get File    ${OUTPUT DIR}${/}falha-senha${/}output.xml
+    Should Contain    ${xml}    SENHA..:
+    Should Not Contain    ${xml}    ${SEGREDO_CURTO}    Senha vazou na tela registrada    values=False

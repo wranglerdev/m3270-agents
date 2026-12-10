@@ -48,7 +48,7 @@ Analista ⇄ Copilot (modo agente, VS Code)
 | [E8: Leitura estruturada](E8-leitura.md) | `fields`, `status`, `history`, `keywords` | E7 | Concluído |
 | [E9: Ações por campo e tecla](E9-acoes.md) | `fill`, `press`, keywords de negócio na sessão | E8 | Concluído |
 | [E10: Geração de suíte](E10-geracao.md) | `steps --suite`, trechos do diário, gravação manual (spike: rejeitada) | E9 | Concluído |
-| [E11: Diagnóstico](E11-diagnostico.md) | `resultado` e tela registrada na falha | E3 | Pendente |
+| [E11: Diagnóstico](E11-diagnostico.md) | `resultado` e tela registrada na falha | E3 | Concluído |
 | [E12: Copilot e docs v2](E12-copilot-docs.md) | Instruções, skills e site com as ferramentas novas | E8–E11 | Pendente |
 | [E13: Validação no banco](E13-validacao-banco.md) | Pendências do incremento 1 na estação corporativa e piloto | — | Em andamento |
 

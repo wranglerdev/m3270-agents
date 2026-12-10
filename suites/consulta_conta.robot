@@ -7,6 +7,7 @@ Resource          resources/telas/menu.resource
 Resource          resources/telas/consulta.resource
 Suite Setup       Abrir Sessao
 Suite Teardown    Fechar Sessao
+Test Teardown     Registrar Tela Se Falhou
 
 *** Variables ***
 ${MSG_CONTA_INEXISTENTE}    CONTA NAO ENCONTRADA
