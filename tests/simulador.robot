@@ -72,6 +72,37 @@ PF3 Na Consulta Volta Ao Menu
     Send PF    3
     Page Should Contain String    MENU PRINCIPAL
 
+Efetivar Pede Confirmacao Com PF5
+    [Tags]    E4-H1
+    Conectar E Logar
+    Escolher Opcao Do Menu    2
+    Page Should Contain String    TRANSFERENCIA (SIMULADA)
+    Write Bare In Position    100,00    8    20
+    Send Enter
+    ${msg}=    Read    24    2    78
+    Should Contain    ${msg}    TECLE PF5 PARA EFETIVAR
+    Send PF    5
+    ${msg}=    Read    24    2    78
+    Should Contain    ${msg}    OPERACAO EFETIVADA
+
+Tela Lenta Bloqueia Teclado Ate Responder
+    [Tags]    E4-H1
+    Conectar E Logar
+    Escolher Opcao Do Menu    3
+    ${inicio}=    Get Time    epoch
+    Send Enter
+    Wait Field Detected
+    ${fim}=    Get Time    epoch
+    Should Be True    ${fim} - ${inicio} >= 2    A resposta veio em menos de 2 s
+
+Wait Field Detected Sincroniza Com Tela Lenta
+    [Tags]    E4-H1
+    Conectar E Logar
+    Escolher Opcao Do Menu    3
+    Send Enter
+    Wait Field Detected
+    Page Should Contain String    PROCESSAMENTO CONCLUIDO
+
 *** Keywords ***
 Conectar Ao Simulador
     Open Connection    ${HOST_SIM}    port=${PORTA_SIM}

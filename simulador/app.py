@@ -3,6 +3,7 @@
 Coordenadas 1-based (linha, coluna), como aparecem para quem olha a tela.
 Dados e credenciais são fictícios e públicos: só existem para testes.
 """
+import time
 from collections import namedtuple
 
 from simulador.host3270 import (ATR_INTENSO, ATR_NUMERICO, ATR_OCULTO, ATR_PROTEGIDO,
@@ -32,7 +33,8 @@ TELAS = {
     ),
     "MENU": (
         cabecalho("MENU PRINCIPAL") + [
-            Texto(5, 10, "1 - CONSULTAR CONTA"), Texto(20, 2, "OPCAO ==>")],
+            Texto(5, 10, "1 - CONSULTAR CONTA"), Texto(6, 10, "2 - TRANSFERIR (EFETIVA)"),
+            Texto(7, 10, "3 - PROCESSAMENTO LENTO"), Texto(20, 2, "OPCAO ==>")],
         [campo("opcao", 20, 13, 1)],
     ),
     "CONSULTA": (
@@ -40,13 +42,25 @@ TELAS = {
             Texto(8, 10, "AGENCIA:"), Texto(9, 10, "CONTA..:")],
         [campo("agencia", 8, 20, 4), campo("conta", 9, 20, 7)],
     ),
+    "EFETIVAR": (
+        cabecalho("TRANSFERENCIA (SIMULADA)") + [
+            Texto(8, 10, "VALOR..:"), Texto(23, 45, "PF5=EFETIVAR")],
+        [campo("valor", 8, 20, 10)],
+    ),
+    "LENTA": (
+        cabecalho("PROCESSAMENTO LENTO") + [Texto(8, 10, "ENTRADA:")],
+        [campo("entrada", 8, 20, 10)],
+    ),
 }
+VOLTAR = {"MENU": "LOGIN", "CONSULTA": "MENU", "EFETIVAR": "MENU", "LENTA": "MENU"}
+SEGUNDOS_LENTA = 2
 
 
 class App:
     """Estado de uma conexão: tela atual, valores dos campos e mensagem da linha 24."""
 
     def __init__(self):
+        self.pendente = ""  # valor aguardando PF5 na tela EFETIVAR
         self.ir_para("LOGIN")
 
     def ir_para(self, tela, mensagem="", valores=None, extras=None):
@@ -75,11 +89,14 @@ class App:
         if aid == "CLEAR":
             self.ir_para(self.estado)
         elif aid == "PF3":
-            self.ir_para({"MENU": "LOGIN", "CONSULTA": "MENU"}.get(self.estado, self.estado))
-        elif aid == "ENTER":
-            getattr(self, "enter_" + self.estado.lower())(valores)
+            self.ir_para(VOLTAR.get(self.estado, self.estado))
         else:
-            self.ir_para(self.estado, "TECLA INVALIDA", valores)
+            # Tecla tratada pela tela: método <aid>_<tela>, ex.: enter_login, pf5_efetivar.
+            metodo = getattr(self, "%s_%s" % (aid.lower(), self.estado.lower()), None)
+            if metodo is None:
+                self.ir_para(self.estado, "TECLA INVALIDA", valores)
+            else:
+                metodo(valores)
 
     def enter_login(self, v):
         if (v["usuario"], v["senha"]) == (USUARIO, SENHA):
@@ -88,7 +105,7 @@ class App:
             self.ir_para("LOGIN", "USUARIO OU SENHA INVALIDOS", {"usuario": v["usuario"]})
 
     def enter_menu(self, v):
-        destinos = {"1": "CONSULTA"}
+        destinos = {"1": "CONSULTA", "2": "EFETIVAR", "3": "LENTA"}
         if v["opcao"] in destinos:
             self.ir_para(destinos[v["opcao"]])
         else:
@@ -102,3 +119,22 @@ class App:
             titular, saldo = conta
             self.ir_para("CONSULTA", "", v, [Texto(12, 10, "TITULAR: " + titular),
                                               Texto(13, 10, "SALDO..: " + saldo)])
+
+    def enter_efetivar(self, v):
+        # Como no host real, o valor pendente fica no servidor: o PF5 não reenvia o campo.
+        self.pendente = v["valor"]
+        if self.pendente:
+            self.ir_para("EFETIVAR", "CONFIRA O VALOR E TECLE PF5 PARA EFETIVAR", v)
+        else:
+            self.ir_para("EFETIVAR", "INFORME O VALOR")
+
+    def pf5_efetivar(self, v):
+        if self.pendente:
+            self.pendente = ""
+            self.ir_para("EFETIVAR", "OPERACAO EFETIVADA (SIMULADA)")
+        else:
+            self.ir_para("EFETIVAR", "NADA A EFETIVAR")
+
+    def enter_lenta(self, v):
+        time.sleep(SEGUNDOS_LENTA)  # o cliente fica com o teclado bloqueado até a resposta
+        self.ir_para("LENTA", "PROCESSAMENTO CONCLUIDO")
