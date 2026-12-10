@@ -15,13 +15,13 @@ Cada decisão de arquitetura vira um ADR curto, guardado na pasta do épico que 
 |---|---|---|---|
 | [0001](00-transversal/0001-usar-mainframe3270.md) | Usar a Mainframe3270 em vez de uma lib 3270 própria | Transversal | Proposto |
 | [0002](00-transversal/0002-sem-mcp-interface-via-terminal.md) | Sem MCP: o agente usa o terminal do VS Code | Transversal | Proposto |
-| [0003](00-transversal/0003-suite-do-projeto-em-robot.md) | Suíte de testes do projeto em Robot Framework | Transversal | Proposto |
+| [0003](00-transversal/0003-suite-do-projeto-em-robot.md) | Suíte de testes do projeto em Robot Framework | Transversal | Aceito |
 | [0004](00-transversal/0004-segredos-somente-por-variavel-de-ambiente.md) | Segredos só por variável de ambiente (`%{VAR}`) | Transversal | Proposto |
-| [0005](E1-simulador/0005-simulador-tn3270-proprio-em-stdlib.md) | Simulador TN3270 próprio em Python stdlib | E1 | Proposto |
+| [0005](E1-simulador/0005-simulador-tn3270-proprio-em-stdlib.md) | Simulador TN3270 próprio em Python stdlib | E1 | Aceito |
 | [0006](E3-sessao-cli/0006-sessao-viva-dentro-do-robot.md) | Sessão exploratória roda dentro do próprio Robot | E3 | Proposto |
 | [0007](E3-sessao-cli/0007-named-pipe-entre-cli-e-sessao.md) | Named pipe entre CLI e sessão | E3 | Proposto |
 | [0008](E4-copilot/0008-supervisao-via-customizacoes-padrao-do-copilot.md) | Supervisão via aprovação de comandos e customizações padrão do Copilot | E4 | Proposto |
-| [0009](E5-documentacao/0009-docs-astro-starlight-gerada-em-ci.md) | Documentação em Astro Starlight, gerada em CI | E5 | Proposto |
+| [0009](E5-documentacao/0009-docs-astro-starlight-gerada-em-ci.md) | Documentação em Astro Starlight, gerada em CI | E5 | Aceito |
 
 ## Template
 

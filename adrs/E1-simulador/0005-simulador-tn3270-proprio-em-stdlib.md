@@ -1,6 +1,6 @@
 # 0005: Simulador TN3270 próprio em Python stdlib
 
-**Status:** Proposto · **Data:** 2026-12-09 · **Épico:** E1
+**Status:** Aceito · **Data:** 2026-12-09 · **Épico:** E1
 
 ## Contexto
 O TDD exige rodar a suíte localmente, rápido e sem mainframe. O agente e os analistas precisam treinar sem tocar em homologação. E o ambiente corporativo dificulta instalar softwares novos.

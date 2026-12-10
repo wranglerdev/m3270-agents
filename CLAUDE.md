@@ -81,12 +81,15 @@ Responsabilidades fixas: `host3270.py` só fala protocolo; `app.py` só tem tela
 ## Comandos
 
 ```bash
-python -m pip install -r requirements.txt     # dependências (repositório interno no banco)
-python -m simulador                           # simulador em 127.0.0.1:3270
-robot tests/                                  # suíte do projeto (precisa ficar verde)
-robot --exclude altera-dados suites/          # suítes de negócio
-python m3270.py --help                        # CLI do agente
+python -m venv .venv && .venv\Scripts\python -m pip install -r requirements.txt   # repositório interno no banco
+# wc3270/ws3270 portátil em tools/wc3270/ (zip oficial; conferir HASHES.txt)
+.venv\Scripts\python -m simulador                       # simulador em 127.0.0.1:3270
+.venv\Scripts\python -m robot --outputdir results tests  # suíte do projeto (precisa ficar verde)
+.venv\Scripts\python -m robot --outputdir results --exclude altera-dados suites   # suítes de negócio
+.venv\Scripts\python m3270.py --help                    # CLI do agente
 ```
+
+A suíte `tests/` põe `tools/wc3270` no `PATH` e sobe o simulador na porta 3271 sozinha.
 
 ## Fluxo de trabalho
 

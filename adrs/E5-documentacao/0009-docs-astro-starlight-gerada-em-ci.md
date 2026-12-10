@@ -1,6 +1,6 @@
 # 0009: Documentação em Astro Starlight, gerada em CI
 
-**Status:** Proposto · **Data:** 2026-12-09 · **Épico:** E5
+**Status:** Aceito · **Data:** 2026-12-09 · **Épico:** E5
 
 ## Contexto
 Precisamos de documentação de API (CLI e keywords) e de guias. A estação corporativa pode não ter Node.js, e documentação copiada à mão fica desatualizada.

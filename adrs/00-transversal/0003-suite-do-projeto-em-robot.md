@@ -1,6 +1,6 @@
 # 0003: Suíte de testes do projeto em Robot Framework
 
-**Status:** Proposto · **Data:** 2026-12-09 · **Épico:** Transversal
+**Status:** Aceito · **Data:** 2026-12-09 · **Épico:** Transversal
 
 ## Contexto
 O projeto segue TDD. Precisamos testar o simulador, a CLI, a sessão e a suíte de exemplo. O público (analistas de teste do banco) já conhece Robot, e o ambiente restringe dependências.
