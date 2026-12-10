@@ -1,0 +1,5 @@
+# Dependências de runtime (versões fixadas; validar no repositório interno — E0-H1)
+robotframework==7.5.1
+robotframework-mainframe3270==4.4
+# Transitivas da Mainframe3270 (também precisam estar no repositório interno):
+# robotframework-pythonlibcore==4.6.0, html2image==2.0.7 (-> requests, websocket-client, urllib3, idna, certifi, charset-normalizer)

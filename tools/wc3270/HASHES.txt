@@ -1,0 +1,4 @@
+# wc3270 4.5ga6 noinstall 64-bit - https://x3270.bgp.nu/download/04.05/wc3270-4.5ga6-noinstall-64.zip
+eb3a7a6aacaa769f00676ca56a5f1718b9068f359a96bdf26477499e4aed7468  wc3270-4.5ga6-noinstall-64.zip
+993146ba3762164c2aaa0a66d9bd7f0305aa5fbabe1a0a14712024f861fbeedb *wc3270.exe
+4b6d63a30f584d719ecbb911f4bfb38a13760a44d8ae76d75c958337d67b4289 *ws3270.exe
