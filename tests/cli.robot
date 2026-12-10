@@ -25,6 +25,13 @@ Start Com Host Inacessivel Falha Dentro Do Timeout
     Deve Falhar    ${r}
     Should Contain    ${r.stdout}    Não foi possível iniciar a sessão
 
+Start Funciona Com PYTHONIOENCODING Com Tratador De Erro
+    [Documentation]    O Robot 7.5 quebra com PYTHONIOENCODING=utf-8:surrogateescape (achado no ensaio do E4).
+    [Tags]    E3-H1
+    Create Directory    ${DIR_SESSAO}
+    ${r}=    M3270    start    --port    ${PORTA_SIM}    env:PYTHONIOENCODING=utf-8:surrogateescape
+    Deve Passar    ${r}
+
 Stop Encerra A Sessao E Gera Log
     [Tags]    E3-H1
     Iniciar Sessao

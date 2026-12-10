@@ -101,9 +101,13 @@ def cmd_start(a):
     for nome, valor in variaveis.items():
         comando += ["--variable", "%s:%s" % (nome, valor)]
     comando.append(SUITE_SESSAO)
+    # O Robot trata PYTHONIOENCODING como nome de encoding puro e quebra com "utf-8:surrogateescape".
+    ambiente = dict(os.environ)
+    if ":" in ambiente.get("PYTHONIOENCODING", ""):
+        ambiente["PYTHONIOENCODING"] = ambiente["PYTHONIOENCODING"].split(":")[0] or "utf-8"
     log_console = open(os.path.join(estado, "robot.log"), "w")
     processo = subprocess.Popen(
-        comando, stdout=log_console, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+        comando, env=ambiente, stdout=log_console, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
         creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
     limite = time.time() + a.timeout + 30
     while time.time() < limite:
