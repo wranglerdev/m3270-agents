@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Robot Framework
+output.xml
+log.html
+report.html
+results/
+screenshot*.html
+*.png
+
+# Sessão viva do m3270 (authkey, diário)
+.m3270/
+
+# Emulador portátil (não versionado; ver tools/wc3270/HASHES.txt)
+tools/wc3270/*
+!tools/wc3270/HASHES.txt
+
+# Documentação (Astro)
+docs/node_modules/
+docs/dist/
+docs/.astro/
+docs/src/data/*.json
+
+# Editor / SO
+.vscode/settings.json
+Thumbs.db
