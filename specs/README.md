@@ -43,7 +43,7 @@ Analista ⇄ Copilot (modo agente, VS Code)
 
 | Épico | Objetivo | Depende de | Status |
 |---|---|---|---|
-| [E7: Simulador v2](E7-simulador-v2.md) | Telas para exercitar as novas ferramentas | — | Pendente |
+| [E7: Simulador v2](E7-simulador-v2.md) | Telas para exercitar as novas ferramentas | — | Concluído |
 | [E8: Leitura estruturada](E8-leitura.md) | `fields`, `status`, `history`, `keywords` | E7 | Pendente |
 | [E9: Ações por campo e tecla](E9-acoes.md) | `fill`, `press`, keywords de negócio na sessão | E8 | Pendente |
 | [E10: Geração de suíte](E10-geracao.md) | `steps --suite`, trechos do diário, gravação manual (spike) | E9 | Pendente |

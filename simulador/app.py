@@ -10,14 +10,21 @@ from simulador.host3270 import (ATR_INTENSO, ATR_NUMERICO, ATR_OCULTO, ATR_PROTE
                                 endereco, montar_tela)
 
 Texto = namedtuple("Texto", "linha coluna texto")
-Campo = namedtuple("Campo", "nome linha coluna tamanho oculto")
+Campo = namedtuple("Campo", "nome linha coluna tamanho atributo inicial")
 
 USUARIO, SENHA = "TESTE01", "SENHA01"
 CONTAS = {("0001", "1234567"): ("MARIA DA SILVA TESTE", "1.234,56")}
 
 
-def campo(nome, linha, coluna, tamanho, oculto=False):
-    return Campo(nome, linha, coluna, tamanho, oculto)
+LANCAMENTOS = ["%02d/12  LANCAMENTO %02d%s%10s" % (n, n, " " * 20, "%d,00" % (n * 10))
+               for n in range(1, 31)]
+POR_PAGINA = 10
+
+
+def campo(nome, linha, coluna, tamanho, oculto=False, numerico=False, intenso=False, inicial=""):
+    atributo = ((ATR_OCULTO if oculto else 0) | (ATR_NUMERICO if numerico else 0)
+                | (ATR_INTENSO if intenso else 0))
+    return Campo(nome, linha, coluna, tamanho, atributo, inicial)
 
 
 def cabecalho(titulo):
@@ -34,25 +41,32 @@ TELAS = {
     "MENU": (
         cabecalho("MENU PRINCIPAL") + [
             Texto(5, 10, "1 - CONSULTAR CONTA"), Texto(6, 10, "2 - TRANSFERIR (EFETIVA)"),
-            Texto(7, 10, "3 - PROCESSAMENTO LENTO"), Texto(20, 2, "OPCAO ==>")],
+            Texto(7, 10, "3 - PROCESSAMENTO LENTO"), Texto(8, 10, "4 - EXTRATO"),
+            Texto(20, 2, "OPCAO ==>")],
         [campo("opcao", 20, 13, 1)],
     ),
     "CONSULTA": (
         cabecalho("CONSULTA DE CONTA") + [
             Texto(8, 10, "AGENCIA:"), Texto(9, 10, "CONTA..:")],
-        [campo("agencia", 8, 20, 4), campo("conta", 9, 20, 7)],
+        [campo("agencia", 8, 20, 4, numerico=True), campo("conta", 9, 20, 7, numerico=True)],
     ),
     "EFETIVAR": (
         cabecalho("TRANSFERENCIA (SIMULADA)") + [
-            Texto(8, 10, "VALOR..:"), Texto(23, 45, "PF5=EFETIVAR")],
-        [campo("valor", 8, 20, 10)],
+            Texto(8, 10, "VALOR..:"), Texto(9, 10, "MOEDA..:"), Texto(23, 45, "PF5=EFETIVAR")],
+        [campo("valor", 8, 20, 10, intenso=True), campo("moeda", 9, 20, 3, inicial="BRL")],
     ),
     "LENTA": (
         cabecalho("PROCESSAMENTO LENTO") + [Texto(8, 10, "ENTRADA:")],
         [campo("entrada", 8, 20, 10)],
     ),
+    "EXTRATO": (
+        cabecalho("EXTRATO DA CONTA 0001/1234567") + [
+            Texto(23, 45, "PF7=ANTERIOR  PF8=PROXIMA"), Texto(21, 2, "COMANDO ==>")],
+        [campo("comando", 21, 14, 8)],
+    ),
 }
-VOLTAR = {"MENU": "LOGIN", "CONSULTA": "MENU", "EFETIVAR": "MENU", "LENTA": "MENU"}
+VOLTAR = {"MENU": "LOGIN", "CONSULTA": "MENU", "EFETIVAR": "MENU", "LENTA": "MENU",
+          "EXTRATO": "MENU"}
 SEGUNDOS_LENTA = 2
 
 
@@ -61,6 +75,7 @@ class App:
 
     def __init__(self):
         self.pendente = ""  # valor aguardando PF5 na tela EFETIVAR
+        self.pagina = 1  # página atual do EXTRATO
         self.ir_para("LOGIN")
 
     def ir_para(self, tela, mensagem="", valores=None, extras=None):
@@ -73,9 +88,9 @@ class App:
         textos, campos = TELAS[self.estado]
         elementos = [(t.linha, t.coluna, t.texto, ATR_PROTEGIDO) for t in textos + self.extras]
         for c in campos:
-            atributo = ATR_OCULTO if c.oculto else 0
-            valor = "" if c.oculto else self.valores.get(c.nome, "")
-            elementos.append((c.linha, c.coluna, valor, atributo))
+            oculto = c.atributo & ATR_OCULTO == ATR_OCULTO
+            valor = "" if oculto else self.valores.get(c.nome, c.inicial)
+            elementos.append((c.linha, c.coluna, valor, c.atributo))
             # Atributo de parada (protegido + numérico = autoskip) logo após o campo.
             elementos.append((c.linha, c.coluna + c.tamanho + 1, "", ATR_PROTEGIDO | ATR_NUMERICO))
         if self.mensagem:
@@ -84,7 +99,8 @@ class App:
 
     def tratar(self, aid, campos_por_endereco):
         _, campos = TELAS[self.estado]
-        valores = {c.nome: campos_por_endereco.get(endereco(c.linha, c.coluna), "")
+        # Campo não modificado não vem no registro de entrada: vale o conteúdo inicial.
+        valores = {c.nome: campos_por_endereco.get(endereco(c.linha, c.coluna), c.inicial)
                    for c in campos}
         if aid == "CLEAR":
             self.ir_para(self.estado)
@@ -106,12 +122,16 @@ class App:
 
     def enter_menu(self, v):
         destinos = {"1": "CONSULTA", "2": "EFETIVAR", "3": "LENTA"}
-        if v["opcao"] in destinos:
+        if v["opcao"] == "4":
+            self.mostrar_extrato(1)
+        elif v["opcao"] in destinos:
             self.ir_para(destinos[v["opcao"]])
         else:
             self.ir_para("MENU", "OPCAO INVALIDA")
 
     def enter_consulta(self, v):
+        if not (v["agencia"] + v["conta"]).isdigit():
+            return self.ir_para("CONSULTA", "AGENCIA E CONTA: SOMENTE NUMEROS", v)
         conta = CONTAS.get((v["agencia"], v["conta"]))
         if conta is None:
             self.ir_para("CONSULTA", "CONTA NAO ENCONTRADA", v)
@@ -138,3 +158,27 @@ class App:
     def enter_lenta(self, v):
         time.sleep(SEGUNDOS_LENTA)  # o cliente fica com o teclado bloqueado até a resposta
         self.ir_para("LENTA", "PROCESSAMENTO CONCLUIDO")
+
+    def mostrar_extrato(self, pagina, mensagem=""):
+        paginas = len(LANCAMENTOS) // POR_PAGINA
+        self.pagina = pagina
+        inicio = (pagina - 1) * POR_PAGINA
+        linhas = [Texto(3, 2, "PAGINA %d/%d" % (pagina, paginas))]
+        linhas += [Texto(5 + i, 4, texto)
+                   for i, texto in enumerate(LANCAMENTOS[inicio:inicio + POR_PAGINA])]
+        self.ir_para("EXTRATO", mensagem, extras=linhas)
+
+    def pf8_extrato(self, v):
+        if self.pagina * POR_PAGINA >= len(LANCAMENTOS):
+            self.mostrar_extrato(self.pagina, "ULTIMA PAGINA")
+        else:
+            self.mostrar_extrato(self.pagina + 1)
+
+    def pf7_extrato(self, v):
+        if self.pagina == 1:
+            self.mostrar_extrato(1, "PRIMEIRA PAGINA")
+        else:
+            self.mostrar_extrato(self.pagina - 1)
+
+    def enter_extrato(self, v):
+        self.mostrar_extrato(self.pagina)

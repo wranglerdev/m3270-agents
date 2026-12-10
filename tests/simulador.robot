@@ -103,6 +103,51 @@ Wait Field Detected Sincroniza Com Tela Lenta
     Wait Field Detected
     Page Should Contain String    PROCESSAMENTO CONCLUIDO
 
+Campo Numerico Recusa Letra
+    [Documentation]    Agência é numérica: o ws3270 trava a digitação de letra, ou o host recusa no Enter.
+    [Tags]    E7-H1
+    Abrir Consulta
+    Consultar Conta No Simulador    00A1    1234567
+    ${msg}=    Read    24    2    78
+    Should Contain    ${msg}    SOMENTE NUMEROS
+
+Campo Pre Preenchido Aparece Na Tela
+    [Tags]    E7-H1
+    Conectar E Logar
+    Escolher Opcao Do Menu    2
+    ${moeda}=    Read    9    20    3
+    Should Be Equal    ${moeda}    BRL
+
+Extrato Mostra Primeira Pagina
+    [Tags]    E7-H2
+    Abrir Extrato
+    Page Should Contain String    PAGINA 1/3
+    Page Should Contain String    LANCAMENTO 01
+    Page Should Contain String    LANCAMENTO 10
+    Page Should Not Contain String    LANCAMENTO 11
+
+PF8 Avanca E PF7 Volta Pagina
+    [Tags]    E7-H2
+    Abrir Extrato
+    Send PF    8
+    Wait Field Detected
+    Page Should Contain String    PAGINA 2/3
+    Page Should Contain String    LANCAMENTO 11
+    Send PF    7
+    Wait Field Detected
+    Page Should Contain String    PAGINA 1/3
+
+PF8 Na Ultima Pagina Avisa
+    [Tags]    E7-H2
+    Abrir Extrato
+    Send PF    8
+    Send PF    8
+    Send PF    8
+    Wait Field Detected
+    Page Should Contain String    PAGINA 3/3
+    ${msg}=    Read    24    2    78
+    Should Contain    ${msg}    ULTIMA PAGINA
+
 *** Keywords ***
 Conectar Ao Simulador
     Open Connection    ${HOST_SIM}    port=${PORTA_SIM}
@@ -133,3 +178,8 @@ Consultar Conta No Simulador
     Write Bare In Position    ${agencia}    8    20
     Write Bare In Position    ${conta}      9    20
     Send Enter
+
+Abrir Extrato
+    Conectar E Logar
+    Escolher Opcao Do Menu    4
+    Page Should Contain String    EXTRATO
